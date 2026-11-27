@@ -1,0 +1,87 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+repositories {
+    // MineColonies и её библиотеки (BlockUI, Structurize, Domum Ornamentum)
+    maven { url = 'https://ldtteam.jfrog.io/artifactory/modding/' }
+    // JEI — нужен MineColonies при запуске
+    maven { url = 'https://maven.blamejared.com/' }
+    // EMI
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            programArguments.addAll '--username', 'Dev1'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Только для компиляции: BlockUI приходит вместе с MineColonies, EMI — API
+    // Полный EMI: нужен EmiConfig (клавиши из настроек EMI)
+    compileOnly "dev.emi:emi-neoforge:${emi_version}"
+    compileOnly "com.ldtteam:minecolonies:${minecolonies_version}"
+    compileOnly "com.ldtteam:blockui:${blockui_version}"
+    // Domum Ornamentum — блоки с текстурами и Architect's Cutter (тоже приходит с MineColonies)
+    compileOnly "com.ldtteam:domum-ornamentum:1.0.223-snapshot"
+
+    // Для тестового запуска (runClient): MineColonies + полный EMI
+    localRuntime "com.ldtteam:minecolonies:${minecolonies_version}"
+    localRuntime "dev.emi:emi-neoforge:${emi_version}"
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

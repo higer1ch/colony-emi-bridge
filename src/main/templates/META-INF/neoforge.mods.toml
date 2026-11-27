@@ -1,0 +1,49 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/higer1ch/colony-emi-bridge/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://github.com/higer1ch/colony-emi-bridge"
+authors="higer1ch"
+description='''
+Connects EMI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures. An EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="minecolonies"
+    type="required"
+    versionRange="[1.1.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="blockui"
+    type="required"
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="emi"
+    type="required"
+    versionRange="[1.1.0,)"
+    ordering="AFTER"
+    side="CLIENT"
