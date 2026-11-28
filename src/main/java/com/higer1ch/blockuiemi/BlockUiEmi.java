@@ -20,5 +20,10 @@ public class BlockUiEmi
         NeoForge.EVENT_BUS.addListener(BlockUiEmiKeys::onKeyPressed);
         NeoForge.EVENT_BUS.addListener(BlockUiEmiKeys::onScreenOpening);
         NeoForge.EVENT_BUS.addListener(BuilderExport::onScreenInit);
+        if (DomumCutterRecipe.isLoaded())
+        {
+            NeoForge.EVENT_BUS.addListener(CutterButton::onScreenInit);
+            NeoForge.EVENT_BUS.addListener(TreeClicks::onMouseClicked);
+        }
     }
 }

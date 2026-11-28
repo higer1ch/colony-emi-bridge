@@ -52,6 +52,17 @@ public class BlockUiEmiPlugin implements EmiPlugin
     {
         registry.addCategory(DomumCutterRecipe.category());
         registry.addWorkstation(DomumCutterRecipe.category(), DomumCutterRecipe.cutter());
+        // Кнопка «+» в рецепте резака: разложить блоки по слотам и выбрать вариант
+        registry.addRecipeHandler(com.ldtteam.domumornamentum.container.ModContainerTypes.ARCHITECTS_CUTTER.get(), new CutterFillHandler());
+        // Панель «Нужно колонии» и кнопка «EMI» у резака — боковые панели EMI их обходят
+        registry.addExclusionArea(com.ldtteam.domumornamentum.client.screens.ArchitectsCutterScreen.class, (screen, out) -> {
+            final NeedsPanel panel = NeedsPanel.currentFor(screen);
+            if (panel != null)
+            {
+                out.accept(new dev.emi.emi.api.widget.Bounds(panel.getX(), panel.getY(), panel.getWidth(), panel.getHeight()));
+            }
+            out.accept(new dev.emi.emi.api.widget.Bounds(screen.getGuiLeft() + screen.getXSize() + 2, screen.getGuiTop(), 26, 16));
+        });
         // Блоки DO с разными текстурами — разные блоки: иначе дерево рецептов сольёт их в один
         for (final Item item : BuiltInRegistries.ITEM)
         {

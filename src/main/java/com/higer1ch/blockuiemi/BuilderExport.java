@@ -68,8 +68,9 @@ public final class BuilderExport
         }
         else if (screen.getWindow() instanceof WindowClipBoard window)
         {
-            // Слева от кнопки «!» (только важные)
-            addButton(screen, window, 126, 23, "colonyemi.export.requests.tooltip",
+            // В левом верхнем углу, напротив кнопки «!»: справа от заголовка места нет
+            // (по-русски «Открытые запросы» длиннее и доходит почти до «!»)
+            addButton(screen, window, 18, 23, "colonyemi.export.requests.tooltip",
                 BuilderMaterialsRecipe.REQUESTS, () -> requestedItems(window));
         }
     }
@@ -122,13 +123,11 @@ public final class BuilderExport
         }
         final BuilderMaterialsRecipe recipe = new BuilderMaterialsRecipe(kind, materials);
         BlockUiEmiKeys.rememberReturn(screen);
+        lastGoal = recipe;
+        lastMaterials = materials;
         try
         {
-            BoM.setGoal(recipe);
-            if (DomumCutterRecipe.isLoaded())
-            {
-                resolveDomum(materials);
-            }
+            setGoal(recipe, materials);
             // Дерево EMI открывает только поверх своего экрана рецептов (или инвентаря),
             // из окна MineColonies — молча ничего. Поэтому сперва список, потом дерево поверх него.
             EmiApi.displayRecipe(recipe);
@@ -139,6 +138,47 @@ public final class BuilderExport
             // Внутренний API дерева EMI поменялся — хотя бы показываем список
             BlockUiEmi.LOGGER.warn("EMI recipe tree failed, showing the list instead", e);
             EmiApi.displayRecipe(recipe);
+        }
+    }
+
+    /** Последний список, открытый кнопкой «EMI» (строитель или планшет) — его же открывает кнопка у резака. */
+    private static BuilderMaterialsRecipe lastGoal;
+    private static List<EmiIngredient> lastMaterials = List.of();
+
+    /**
+     * Снова сделать целью дерева последний открытый список. false — списка ещё не было
+     * (или внутренний API дерева EMI поменялся).
+     */
+    /** Последний открытый список (пустой, если кнопку «EMI» ещё не жали). */
+    static List<EmiIngredient> lastMaterials()
+    {
+        return lastMaterials;
+    }
+
+    static boolean restoreLastGoal()
+    {
+        if (lastGoal == null)
+        {
+            return false;
+        }
+        try
+        {
+            setGoal(lastGoal, lastMaterials);
+            return true;
+        }
+        catch (final Throwable e)
+        {
+            BlockUiEmi.LOGGER.warn("Could not restore the EMI recipe tree", e);
+            return false;
+        }
+    }
+
+    private static void setGoal(final BuilderMaterialsRecipe recipe, final List<EmiIngredient> materials)
+    {
+        BoM.setGoal(recipe);
+        if (DomumCutterRecipe.isLoaded())
+        {
+            resolveDomum(materials);
         }
     }
 

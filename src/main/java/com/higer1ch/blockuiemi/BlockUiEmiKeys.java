@@ -24,7 +24,12 @@ public final class BlockUiEmiKeys
 
     public static void onKeyPressed(final ScreenEvent.KeyPressed.Pre event)
     {
-        if (!(event.getScreen() instanceof BOScreen screen) || screen.getWindow() == null)
+        if (!(event.getScreen() instanceof BOScreen screen))
+        {
+            onKeyPressedInEmi(event);
+            return;
+        }
+        if (screen.getWindow() == null)
         {
             return;
         }
@@ -64,6 +69,40 @@ public final class BlockUiEmiKeys
             returnTo = null;
         }
         event.setCanceled(true);
+    }
+
+    /**
+     * R на блоке Domum Ornamentum в окнах самого EMI (рецепты, дерево рецептов): EMI таких рецептов не знает,
+     * показываем свой рецепт резака. Если окно EMI открыто поверх резака — у рецепта будет кнопка «+».
+     * <p>
+     * В окнах с инвентарём (и в резаке) клавиши раньше нас забирает EMI, поэтому только окна EMI.
+     */
+    private static void onKeyPressedInEmi(final ScreenEvent.KeyPressed.Pre event)
+    {
+        if (!DomumCutterRecipe.isLoaded() || !isEmiScreen(event.getScreen()) || EmiApi.isSearchFocused()
+            || !matches(Bind.RECIPES, event.getKeyCode(), event.getScanCode()))
+        {
+            return;
+        }
+        // Дерево рецептов: EMI не отдаёт оттуда предмет под курсором через API — спрашиваем само окно
+        if (event.getScreen() instanceof dev.emi.emi.screen.BoMScreen tree)
+        {
+            if (TreeClicks.onRecipeKey(tree))
+            {
+                event.setCanceled(true);
+            }
+            return;
+        }
+        final var hovered = EmiApi.getHoveredStack(false).getStack();
+        if (hovered.getEmiStacks().size() != 1)
+        {
+            return;
+        }
+        final ItemStack stack = hovered.getEmiStacks().get(0).getItemStack();
+        if (!stack.isEmpty() && DomumCutterRecipe.isDomumBlock(stack) && showDomumRecipe(stack))
+        {
+            event.setCanceled(true);
+        }
     }
 
     /** Окно MineColonies, из которого открыли рецепты; null — возвращать некуда. */

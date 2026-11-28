@@ -41,14 +41,30 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     private static EmiRecipeCategory category;
 
-    private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final EmiStack cutter)
+    /** Номер слота резака для каждого входа (по порядку компонентов блока; необязательные без текстуры пропущены). */
+    private final List<Integer> slots;
+
+    private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final List<Integer> slots, final EmiStack cutter)
     {
         super(category(), ResourceLocation.fromNamespaceAndPath(BlockUiEmi.MOD_ID,
             "/cutter/" + BuiltInRegistries.ITEM.getKey(result.getItem()).getPath() + "/" + Integer.toHexString(result.hashCode())),
             inputs.size() * 18 + 58, 26);
         this.inputs = inputs;
+        this.slots = slots;
         this.catalysts = List.of(cutter);
         this.outputs = List.of(EmiStack.of(result));
+    }
+
+    /** Номера слотов резака, в которые класть входы этого рецепта (в том же порядке, что и {@link #getInputs()}). */
+    public List<Integer> getSlots()
+    {
+        return slots;
+    }
+
+    /** Предмет-результат (блок DO с текстурами). */
+    public ItemStack getResult()
+    {
+        return outputs.get(0).getItemStack();
     }
 
     public static boolean isLoaded()
@@ -83,28 +99,70 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
         return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof IMateriallyTexturedBlock;
     }
 
-    /** Рецепт для предмета, или null, если это не блок DO. */
+    /**
+     * Делается ли этот блок в резаке: есть ли для него рецепт резака (ArchitectsCutterRecipe) среди рецептов
+     * мира — их же смотрит сам резак. Не все блоки DO с текстурами режутся в нём (например, полки).
+     */
+    public static boolean isCutterCraftable(final ItemStack stack)
+    {
+        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IMateriallyTexturedBlock))
+        {
+            return false;
+        }
+        final var level = Minecraft.getInstance().level;
+        if (level == null)
+        {
+            return true; // не в мире — не отсекаем
+        }
+        final var manager = level.getRecipeManager();
+        if (cutterBlocksFrom != manager)
+        {
+            // Рецепты меняются при входе в мир и /reload — пересчитываем для нового набора
+            final java.util.Set<Block> blocks = new java.util.HashSet<>();
+            for (final RecipeHolder<?> holder : manager.getRecipes())
+            {
+                if (holder.value() instanceof ArchitectsCutterRecipe recipe)
+                {
+                    blocks.add(recipe.getBlock());
+                }
+            }
+            cutterBlocks = blocks;
+            cutterBlocksFrom = manager;
+        }
+        return cutterBlocks.isEmpty() || cutterBlocks.contains(blockItem.getBlock());
+    }
+
+    private static java.util.Set<Block> cutterBlocks = java.util.Set.of();
+    private static Object cutterBlocksFrom;
+
+    /** Рецепт для предмета, или null, если это не блок DO (или он не делается в резаке). */
     public static DomumCutterRecipe forStack(final ItemStack stack)
     {
-        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IMateriallyTexturedBlock doBlock))
+        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IMateriallyTexturedBlock doBlock)
+            || !isCutterCraftable(stack))
         {
             return null;
         }
         final Map<ResourceLocation, Block> textures = MaterialTextureData.readFromItemStack(stack).getTexturedComponents();
 
         final List<EmiIngredient> inputs = new ArrayList<>();
+        final List<Integer> slots = new ArrayList<>();
+        int slot = 0;
         for (final IMateriallyTexturedBlockComponent component : doBlock.getComponents())
         {
             final Block chosen = textures.get(component.getId());
             if (chosen != null && chosen.asItem() != Items.AIR)
             {
                 inputs.add(EmiStack.of(chosen));
+                slots.add(slot);
             }
             else if (!component.isOptional())
             {
                 // Текстура не выбрана — подойдёт любой блок из разрешённых для этого слота
                 inputs.add(anyOf(component));
+                slots.add(slot);
             }
+            slot++;
         }
         if (inputs.isEmpty())
         {
@@ -113,7 +171,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
         final ItemStack result = stack.copy();
         result.setCount(cutterCount(blockItem.getBlock()));
-        return new DomumCutterRecipe(result, inputs, cutter());
+        return new DomumCutterRecipe(result, inputs, slots, cutter());
     }
 
     private static EmiIngredient anyOf(final IMateriallyTexturedBlockComponent component)
