@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.blockui.Pane;
@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  * над которой курсор. Скрытые ветки пропускаем — у них эта отметка могла остаться с прошлых кадров.
  */
 @EmiEntrypoint
-public class BlockUiEmiPlugin implements EmiPlugin
+public class ColonyEmiPlugin implements EmiPlugin
 {
     @Override
     public void register(final EmiRegistry registry)

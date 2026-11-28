@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
@@ -55,7 +55,7 @@ public final class ColonyNeeds
         }
         catch (final RuntimeException e)
         {
-            BlockUiEmi.LOGGER.debug("Could not read colony needs", e);
+            ColonyEmi.LOGGER.debug("Could not read colony needs", e);
         }
         // Запросы из последнего открытого списка (планшет) — добавляем то, чего ещё нет
         for (final EmiIngredient ingredient : BuilderExport.lastMaterials())
@@ -79,7 +79,7 @@ public final class ColonyNeeds
             final String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (loggedSkipped.add(id))
             {
-                BlockUiEmi.LOGGER.debug("[colonyemi] not in the cutter panel (no Architect's Cutter recipe for its block): {} / {}",
+                ColonyEmi.LOGGER.debug("[colonyemi] not in the cutter panel (no Architect's Cutter recipe for its block): {} / {}",
                     id, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock()));
             }
             return;

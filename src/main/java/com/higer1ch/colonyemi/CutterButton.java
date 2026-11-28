@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.ldtteam.domumornamentum.client.screens.ArchitectsCutterScreen;
 import dev.emi.emi.api.EmiApi;

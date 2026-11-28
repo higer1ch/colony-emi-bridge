@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.blockui.Pane;
@@ -18,9 +18,9 @@ import org.lwjgl.glfw.GLFW;
  * Клавиши EMI в окнах BlockUI. Сам EMI слушает клавиши только в окнах с инвентарём (AbstractContainerScreen),
  * а окна MineColonies — не такие, поэтому ловим нажатие сами и вызываем EMI.
  */
-public final class BlockUiEmiKeys
+public final class ColonyEmiKeys
 {
-    private BlockUiEmiKeys() {}
+    private ColonyEmiKeys() {}
 
     public static void onKeyPressed(final ScreenEvent.KeyPressed.Pre event)
     {
@@ -44,7 +44,7 @@ public final class BlockUiEmiKeys
         {
             return;
         }
-        final ItemStack stack = BlockUiEmiPlugin.findHoveredItem(screen.getWindow());
+        final ItemStack stack = ColonyEmiPlugin.findHoveredItem(screen.getWindow());
         if (stack.isEmpty())
         {
             return;

@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -28,7 +28,7 @@ public final class TreeClicks
         }
     }
 
-    /** Для клавиши R (вызывается из {@link BlockUiEmiKeys}). */
+    /** Для клавиши R (вызывается из {@link ColonyEmiKeys}). */
     static boolean onRecipeKey(final BoMScreen screen)
     {
         final Minecraft mc = Minecraft.getInstance();
@@ -73,7 +73,7 @@ public final class TreeClicks
         }
         catch (final Throwable e)
         {
-            BlockUiEmi.LOGGER.debug("EMI tree click not handled", e);
+            ColonyEmi.LOGGER.debug("EMI tree click not handled", e);
             return false;
         }
     }

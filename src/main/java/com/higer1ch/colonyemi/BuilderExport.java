@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.ldtteam.blockui.Alignment;
 import com.ldtteam.blockui.BOScreen;
@@ -99,7 +99,7 @@ public final class BuilderExport
             }
             catch (final RuntimeException e)
             {
-                BlockUiEmi.LOGGER.warn("Could not export to EMI", e);
+                ColonyEmi.LOGGER.warn("Could not export to EMI", e);
             }
         });
         try
@@ -111,7 +111,7 @@ public final class BuilderExport
         catch (final RuntimeException e)
         {
             // Не роняем игру из-за кнопки: в худшем случае её просто не будет
-            BlockUiEmi.LOGGER.warn("Could not add the EMI button", e);
+            ColonyEmi.LOGGER.warn("Could not add the EMI button", e);
         }
     }
 
@@ -122,7 +122,7 @@ public final class BuilderExport
             return;
         }
         final BuilderMaterialsRecipe recipe = new BuilderMaterialsRecipe(kind, materials);
-        BlockUiEmiKeys.rememberReturn(screen);
+        ColonyEmiKeys.rememberReturn(screen);
         lastGoal = recipe;
         lastMaterials = materials;
         try
@@ -136,7 +136,7 @@ public final class BuilderExport
         catch (final Throwable e)
         {
             // Внутренний API дерева EMI поменялся — хотя бы показываем список
-            BlockUiEmi.LOGGER.warn("EMI recipe tree failed, showing the list instead", e);
+            ColonyEmi.LOGGER.warn("EMI recipe tree failed, showing the list instead", e);
             EmiApi.displayRecipe(recipe);
         }
     }
@@ -168,7 +168,7 @@ public final class BuilderExport
         }
         catch (final Throwable e)
         {
-            BlockUiEmi.LOGGER.warn("Could not restore the EMI recipe tree", e);
+            ColonyEmi.LOGGER.warn("Could not restore the EMI recipe tree", e);
             return false;
         }
     }
@@ -313,7 +313,7 @@ public final class BuilderExport
         }
         catch (final ReflectiveOperationException | RuntimeException e)
         {
-            BlockUiEmi.LOGGER.warn("Could not read open requests from the clipboard", e);
+            ColonyEmi.LOGGER.warn("Could not read open requests from the clipboard", e);
             return List.of();
         }
     }

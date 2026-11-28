@@ -1,4 +1,4 @@
-package com.higer1ch.blockuiemi;
+package com.higer1ch.colonyemi;
 
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlockComponent;
@@ -37,7 +37,7 @@ import java.util.Map;
  */
 public final class DomumCutterRecipe extends BasicEmiRecipe
 {
-    public static final ResourceLocation CATEGORY_ID = ResourceLocation.fromNamespaceAndPath(BlockUiEmi.MOD_ID, "architects_cutter");
+    public static final ResourceLocation CATEGORY_ID = ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "architects_cutter");
 
     private static EmiRecipeCategory category;
 
@@ -46,7 +46,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final List<Integer> slots, final EmiStack cutter)
     {
-        super(category(), ResourceLocation.fromNamespaceAndPath(BlockUiEmi.MOD_ID,
+        super(category(), ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID,
             "/cutter/" + BuiltInRegistries.ITEM.getKey(result.getItem()).getPath() + "/" + Integer.toHexString(result.hashCode())),
             inputs.size() * 18 + 58, 26);
         this.inputs = inputs;
