@@ -1,6 +1,5 @@
 package com.higer1ch.colonyemi;
 
-import com.ldtteam.blockui.Alignment;
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.ButtonImage;
@@ -43,8 +42,11 @@ import java.util.function.Supplier;
 public final class BuilderExport
 {
     private static final String BUTTON_ID = "colonyemi_export";
+    /** Мини-кнопка MineColonies с иконкой книги рецептов; при наведении — светлее. */
     private static final ResourceLocation BUTTON_TEXTURE =
-        ResourceLocation.fromNamespaceAndPath("minecolonies", "textures/gui/builderhut/builder_button_mini.png");
+        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_emi.png");
+    private static final ResourceLocation BUTTON_TEXTURE_HIGHLIGHT =
+        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_emi_highlight.png");
 
     private BuilderExport() {}
 
@@ -57,20 +59,22 @@ public final class BuilderExport
         if (screen.getWindow() instanceof WindowResourceList window)
         {
             // Справа от имени строителя
-            addButton(screen, window, 166, 22, "colonyemi.export.tooltip",
+            addButton(screen, window, 168, 22, "colonyemi.export.tooltip",
                 BuilderMaterialsRecipe.BUILDER, () -> builderMaterials(window));
         }
         else if (screen.getWindow() instanceof WindowBuilderResModule window)
         {
             // Вкладка «Ресурсы» в самой хижине строителя — правый верхний угол листа
-            addButton(screen, window, 160, 10, "colonyemi.export.tooltip",
+            // (зеркально кнопке Crafters Ahead в левом углу, если она есть): внутри листа
+            // (бумага — x 9..182, с рваным краем), справа от заголовка (он до x=160)
+            addButton(screen, window, 162, 11, "colonyemi.export.tooltip",
                 BuilderMaterialsRecipe.BUILDER, () -> missingOf(moduleOf(window)));
         }
         else if (screen.getWindow() instanceof WindowClipBoard window)
         {
             // В левом верхнем углу, напротив кнопки «!»: справа от заголовка места нет
             // (по-русски «Открытые запросы» длиннее и доходит почти до «!»)
-            addButton(screen, window, 18, 23, "colonyemi.export.requests.tooltip",
+            addButton(screen, window, 26, 23, "colonyemi.export.requests.tooltip",
                 BuilderMaterialsRecipe.REQUESTS, () -> requestedItems(window));
         }
     }
@@ -86,12 +90,9 @@ public final class BuilderExport
         final ButtonImage button = new ButtonImage();
         button.setID(BUTTON_ID);
         button.setImage(BUTTON_TEXTURE);
-        button.setSize(22, 15);
+        button.setImageHighlight(BUTTON_TEXTURE_HIGHLIGHT);
+        button.setSize(14, 15);
         button.setPosition(x, y);
-        button.setText(Component.literal("EMI"));
-        button.setTextRenderBox(22, 15);
-        button.setTextAlignment(Alignment.MIDDLE);
-        button.setColors(0xFF000000, 0xFF3F7F1F, 0xFF7F7F7F);
         button.setHandler(b -> {
             try
             {
