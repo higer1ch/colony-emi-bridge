@@ -9,7 +9,7 @@ Things planned or postponed. Nothing here is urgent. Released: v0.2.1 (tested in
 - [ ] `NeedsPanel.current` is a static field — keep the panel on the screen instead of in global state.
 
 ## Process
-- [ ] GitHub Action: upload the jar to CurseForge automatically on a tag.
+- [x] GitHub Action `release.yml`: a `v*` tag uploads the jar to CurseForge and creates a GitHub release (needs `changelog/<version>.md`).
 
 ## Later
 - [ ] Ports to other Minecraft / MineColonies versions.
