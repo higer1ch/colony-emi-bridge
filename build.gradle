@@ -61,6 +61,16 @@ dependencies {
     // Для тестового запуска (runClient): MineColonies + полный EMI
     localRuntime "com.ldtteam:minecolonies:${minecolonies_version}"
     localRuntime "dev.emi:emi-neoforge:${emi_version}"
+    // MineColonies тянет BlockUI 1.0.199, а игроки ставят 1.0.211 — запускаем с той же версией, что у них
+    localRuntime "com.ldtteam:blockui:${blockui_version}"
+}
+
+// GPL: текст лицензии — внутрь jar (имя берём заранее: внутри rename{} нельзя трогать project из-за кэша конфигурации)
+def licenseName = "LICENSE_${mod_id}"
+tasks.named('jar', Jar).configure {
+    from('LICENSE') {
+        rename { licenseName }
+    }
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
