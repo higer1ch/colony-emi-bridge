@@ -56,13 +56,15 @@ dependencies {
     compileOnly "com.ldtteam:minecolonies:${minecolonies_version}"
     compileOnly "com.ldtteam:blockui:${blockui_version}"
     // Domum Ornamentum — блоки с текстурами и Architect's Cutter (тоже приходит с MineColonies)
-    compileOnly "com.ldtteam:domum-ornamentum:1.0.223-snapshot"
+    compileOnly "com.ldtteam:domum-ornamentum:${domum_version}"
 
     // Для тестового запуска (runClient): MineColonies + полный EMI
     localRuntime "com.ldtteam:minecolonies:${minecolonies_version}"
     localRuntime "dev.emi:emi-neoforge:${emi_version}"
     // MineColonies тянет BlockUI 1.0.199, а игроки ставят 1.0.211 — запускаем с той же версией, что у них
     localRuntime "com.ldtteam:blockui:${blockui_version}"
+    // То же с Domum Ornamentum: MineColonies тянет 1.0.223, а мод требует 1.0.236+ (иначе runClient не стартует)
+    localRuntime "com.ldtteam:domum-ornamentum:${domum_version}"
 }
 
 // GPL: текст лицензии — внутрь jar (имя берём заранее: внутри rename{} нельзя трогать project из-за кэша конфигурации)

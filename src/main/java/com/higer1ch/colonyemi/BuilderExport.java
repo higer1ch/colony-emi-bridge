@@ -98,7 +98,7 @@ public final class BuilderExport
             {
                 openTree(screen, kind, materials.get());
             }
-            catch (final RuntimeException e)
+            catch (final RuntimeException | LinkageError e)
             {
                 ColonyEmi.LOGGER.warn("Could not export to EMI", e);
             }
@@ -109,7 +109,7 @@ public final class BuilderExport
             // Подсказку — только после добавления: BlockUI требует, чтобы у кнопки уже было окно
             PaneBuilders.singleLineTooltip(Component.translatable(tooltip), button);
         }
-        catch (final RuntimeException e)
+        catch (final RuntimeException | LinkageError e)
         {
             // Не роняем игру из-за кнопки: в худшем случае её просто не будет
             ColonyEmi.LOGGER.warn("Could not add the EMI button", e);
@@ -146,16 +146,16 @@ public final class BuilderExport
     private static BuilderMaterialsRecipe lastGoal;
     private static List<EmiIngredient> lastMaterials = List.of();
 
-    /**
-     * Снова сделать целью дерева последний открытый список. false — списка ещё не было
-     * (или внутренний API дерева EMI поменялся).
-     */
     /** Последний открытый список (пустой, если кнопку «EMI» ещё не жали). */
     static List<EmiIngredient> lastMaterials()
     {
         return lastMaterials;
     }
 
+    /**
+     * Снова сделать целью дерева последний открытый список. false — списка ещё не было
+     * (или внутренний API дерева EMI поменялся).
+     */
     static boolean restoreLastGoal()
     {
         if (lastGoal == null)

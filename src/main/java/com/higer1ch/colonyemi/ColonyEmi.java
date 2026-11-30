@@ -1,8 +1,12 @@
 package com.higer1ch.colonyemi;
 
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.Event;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
+
+import java.util.function.Consumer;
 
 /**
  * Мод только для клиента.
@@ -17,13 +21,52 @@ public class ColonyEmi
 
     public ColonyEmi()
     {
-        NeoForge.EVENT_BUS.addListener(ColonyEmiKeys::onKeyPressed);
-        NeoForge.EVENT_BUS.addListener(ColonyEmiKeys::onScreenOpening);
-        NeoForge.EVENT_BUS.addListener(BuilderExport::onScreenInit);
+        // Обработчики вызываются лямбдами, а не ссылками на методы (ColonyEmiKeys::onKeyPressed):
+        // так их классы загружаются только при первом событии, внутри защиты guarded, а не здесь,
+        // при загрузке мода, где ошибка остановила бы запуск игры
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class,
+            guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class,
+            guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+            guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
         if (DomumCutterRecipe.isLoaded())
         {
-            NeoForge.EVENT_BUS.addListener(CutterButton::onScreenInit);
-            NeoForge.EVENT_BUS.addListener(TreeClicks::onMouseClicked);
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+                guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
         }
+    }
+
+    /**
+     * Мод опирается на внутренние классы MineColonies и EMI. Если обновление их переименует или поменяет,
+     * Java бросит LinkageError (NoClassDefFoundError, NoSuchMethodError…) — без защиты игра упала бы
+     * при каждом открытии окна или клике. Здесь такая ошибка пишется в лог один раз, и дальше этот
+     * обработчик просто пропускается: пропадает одна функция, остальные работают.
+     */
+    private static <T extends Event> Consumer<T> guarded(final String what, final Consumer<T> handler)
+    {
+        final boolean[] broken = {false};
+        return event -> {
+            if (broken[0])
+            {
+                return;
+            }
+            try
+            {
+                handler.accept(event);
+            }
+            catch (final LinkageError e)
+            {
+                broken[0] = true;
+                LOGGER.error("Colony EMI Bridge: \"{}\" turned off, probably MineColonies or EMI changed. Please report it.", what, e);
+            }
+            catch (final RuntimeException e)
+            {
+                // Разовая ошибка (например, окно в странном состоянии) — не выключаем, просто пишем в лог
+                LOGGER.warn("Colony EMI Bridge: \"{}\" failed", what, e);
+            }
+        };
     }
 }

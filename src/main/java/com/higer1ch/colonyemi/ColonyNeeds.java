@@ -53,7 +53,7 @@ public final class ColonyNeeds
                 }
             }
         }
-        catch (final RuntimeException e)
+        catch (final RuntimeException | LinkageError e)
         {
             ColonyEmi.LOGGER.debug("Could not read colony needs", e);
         }

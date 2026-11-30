@@ -8,20 +8,20 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 
 - **R / U in MineColonies windows.** Hover an item in the clipboard, a request list, the builder's resource list or any hut window and press R (recipes) or U (uses), just like in your inventory. Uses your EMI key bindings. When you close EMI you return to the MineColonies window you came from.
 - **Domum Ornamentum blocks.** Pressing R on a Domum Ornamentum block shows an Architect's Cutter recipe for that exact block: which blocks to put in the cutter to get these textures. Blocks with no texture chosen show every block that fits.
-- **"EMI" button in the builder's resources.** In the builder's resource list (and the Resources tab of the builder's hut) the button collects everything the builder is still missing and opens it in the EMI recipe tree, so you can see what to craft and from what. Domum Ornamentum blocks in the tree are resolved through the Architect's Cutter.
-- **"EMI" button in the clipboard.** Same, for all open colony requests shown in the clipboard (respects the "!" important-only filter). Equal items are added up; requests that accept several items cycle through them.
+- **EMI button (book icon) in the builder's resources.** In the builder's resource list (and the Resources tab of the builder's hut) the button collects everything the builder is still missing and opens it in the EMI recipe tree, so you can see what to craft and from what. Domum Ornamentum blocks in the tree are resolved through the Architect's Cutter.
+- **EMI button (book icon) in the clipboard.** Same, for all open colony requests shown in the clipboard (respects the "!" important-only filter). Equal items are added up; requests that accept several items cycle through them.
 
 ### Architect's Cutter (since 0.2.0)
 
 - **"+" fills the cutter.** Open an Architect's Cutter recipe from EMI while the cutter is open and press **+**: the mod picks the right group and shape in the cutter and moves the blocks from your inventory into its slots. Shift + **+** moves full stacks. In creative, missing blocks are given to you.
-- **"Colony needs" panel.** A panel next to the cutter lists the Domum Ornamentum blocks your builders are still missing (from the closest colony), with the missing amount. Click a block to fill the cutter for it, Shift-click for full stacks, scroll to page through the list.
+- **"Colony needs" panel.** A panel next to the cutter lists the Domum Ornamentum blocks your builders are still missing (from the closest colony), plus those from the last list you opened with an EMI button, with the missing amount. Click a block to fill the cutter for it, Shift-click for full stacks, scroll to page through the list.
 - **"EMI" button at the cutter.** Reopens the last builder or clipboard list in the EMI recipe tree on top of the cutter. Left-click or R on a Domum Ornamentum block in the tree shows its cutter recipe with the **+** button.
 - Only blocks that have an Architect's Cutter recipe get one; other textured blocks (for example the MineColonies rack) are left out.
 
 ## Installation
 
 1. Install NeoForge for Minecraft 1.21.1.
-2. Install **MineColonies** (tested with 1.1.1349 for 1.21.1) and **EMI** (tested with 1.1.24).
+2. Install **MineColonies** (tested with 1.1.1349 for 1.21.1) and **EMI** (tested with 1.1.24). MineColonies also needs **BlockUI** and **Domum Ornamentum**, which this mod uses too (tested with BlockUI 1.0.211 and Domum Ornamentum 1.0.236); they are usually installed together with MineColonies.
 3. Put the Colony EMI Bridge jar into the `mods` folder. **Client only**, not needed on the server.
 
 Replaces "Minecolonies EMI Integration"; don't use both at once.
@@ -30,7 +30,7 @@ Replaces "Minecolonies EMI Integration"; don't use both at once.
 
 - No mixins. EMI is told which item is under the cursor in MineColonies (BlockUI) windows; R / U are handled by the mod because EMI only listens for keys in inventory screens.
 - The EMI buttons are added to the open MineColonies windows from code; the windows themselves are not replaced.
-- To read the builder's resource list and the clipboard requests the mod uses reflection on a few MineColonies GUI classes. A MineColonies update may break the buttons; R / U would keep working.
+- To read the builder's resource list and the clipboard requests the mod uses reflection on a few MineColonies GUI classes. A MineColonies update may break the buttons; R / U would keep working. If a MineColonies or EMI class the mod relies on changes, that one feature turns itself off with an error in the log instead of crashing the game.
 - The recipe tree is opened through EMI's internal API. If that changes, the button falls back to showing the list as a single EMI recipe.
 - The cutter is filled with ordinary player clicks (and the cutter's own buttons), so nothing is needed on the server. In inventory screens, including the cutter itself, EMI takes the R key before the mod does, which is why the cutter has its own panel and button.
 - Clicks in the EMI recipe tree are read through EMI's internal tree screen; if that changes, the tree simply behaves as in plain EMI.
