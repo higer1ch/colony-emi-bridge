@@ -41,6 +41,9 @@ public class ColonyEmiPlugin implements EmiPlugin
         });
         registry.addCategory(BuilderMaterialsRecipe.BUILDER.category());
         registry.addCategory(BuilderMaterialsRecipe.REQUESTS.category());
+        // «+» в рецептах крафта и плавки для окон обучения ремесленника: заполняет сетку без предметов, как JEI
+        registry.addRecipeHandler(com.minecolonies.api.inventory.ModContainers.craftingGrid.get(), new TeachingFillHandler.Crafting());
+        registry.addRecipeHandler(com.minecolonies.api.inventory.ModContainers.craftingFurnace.get(), new TeachingFillHandler.Furnace());
         if (DomumCutterRecipe.isLoaded())
         {
             registerDomum(registry);

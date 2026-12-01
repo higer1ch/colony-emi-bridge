@@ -2,11 +2,19 @@
   "emi.category.colonyemi.architects_cutter": "Architect's Cutter",
   "emi.category.colonyemi.builder_resources": "Builder Resources",
   "colonyemi.export.tooltip": "Open everything the builder still needs in the EMI recipe tree",
+  "colonyemi.export.empty": "The builder needs nothing",
   "emi.category.colonyemi.colony_requests": "Colony Requests",
   "colonyemi.export.requests.tooltip": "Open all requested items in the EMI recipe tree",
+  "colonyemi.export.requests.empty": "No open requests",
   "colonyemi.needs.title": "Colony needs",
   "colonyemi.needs.empty": "Builders don't need any Domum Ornamentum blocks",
   "colonyemi.needs.missing": "Missing: %s",
   "colonyemi.needs.click": "Click to fill the cutter, Shift for a stack",
-  "colonyemi.cutter.tree": "Open the last builder or clipboard list in the EMI recipe tree here. Press R on a Domum Ornamentum block, then + to fill the cutter"
+  "colonyemi.cutter.tree": "Open the last builder or clipboard list in the EMI recipe tree here. Press R on a Domum Ornamentum block, then + to fill the cutter",
+  "colonyemi.requests.tooltip": "Open requests: pick one to see its recipes in EMI",
+  "colonyemi.do_needs.tooltip": "Needed by builders: no recipe yet",
+  "colonyemi.do_needs.title": "Needed by builders",
+  "colonyemi.do_needs.select": "Select",
+  "colonyemi.do_needs.from_clipboard": "From the clipboard list",
+  "colonyemi.needs.none": "No requests"
 }

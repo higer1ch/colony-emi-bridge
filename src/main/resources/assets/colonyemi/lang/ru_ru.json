@@ -2,11 +2,19 @@
   "emi.category.colonyemi.architects_cutter": "Резак архитектора",
   "emi.category.colonyemi.builder_resources": "Ресурсы строителя",
   "colonyemi.export.tooltip": "Открыть всё, чего не хватает строителю, в дереве рецептов EMI",
+  "colonyemi.export.empty": "Строителю ничего не нужно",
   "emi.category.colonyemi.colony_requests": "Запросы колонии",
   "colonyemi.export.requests.tooltip": "Открыть все запрошенные предметы в дереве рецептов EMI",
+  "colonyemi.export.requests.empty": "Нет открытых запросов",
   "colonyemi.needs.title": "Нужно колонии",
   "colonyemi.needs.empty": "Строителям не нужны блоки Domum Ornamentum",
   "colonyemi.needs.missing": "Не хватает: %s",
   "colonyemi.needs.click": "Клик — разложить в резак, Shift — по стаку",
-  "colonyemi.cutter.tree": "Открыть здесь последний список строителя или планшета в дереве EMI. R на блоке Domum Ornamentum, затем + — разложить блоки в резак"
+  "colonyemi.cutter.tree": "Открыть здесь последний список строителя или планшета в дереве EMI. R на блоке Domum Ornamentum, затем + — разложить блоки в резак",
+  "colonyemi.requests.tooltip": "Открытые запросы: выбери, чтобы увидеть рецепты в EMI",
+  "colonyemi.do_needs.tooltip": "Понадобится строителям: рецепта ещё нет",
+  "colonyemi.do_needs.title": "Понадобится строителям",
+  "colonyemi.do_needs.select": "Выбрать",
+  "colonyemi.do_needs.from_clipboard": "Из списка планшета",
+  "colonyemi.needs.none": "Нет запросов"
 }

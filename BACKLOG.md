@@ -8,6 +8,15 @@ Things planned or postponed. Nothing here is urgent. Released: v0.2.1 (tested in
 - [ ] Remove dead code: `DomumCutterRecipe.isLoaded()`.
 - [ ] `NeedsPanel.current` is a static field — keep the panel on the screen instead of in global state.
 
+## Done after 0.2.1 (tested in-game 01.12, not released yet)
+- [x] EMI buttons with nothing to show: the tooltip says "No requests" and the click does nothing (no toast or overlay text).
+- [x] Stonemason's Domum Ornamentum recipe window: "Needed by builders" (calendar button) — DO blocks from the builders' resource lists with no recipe in the colony yet; "Select" fills the inputs. Same look as MineColonies' "Open requests".
+- [x] Crafter recipe windows (crafting, furnace): requests button works without JEI and opens recipes in EMI; only requests this crafter can learn.
+- [x] Crafter recipe windows: "Needed by builders" calendar too (items this crafter can learn and nobody in the colony knows yet).
+- [x] EMI "+" fills the teaching grid without items (like MineColonies' JEI transfer).
+- [x] A recipe taught a moment ago disappears from "Needed by builders" at once.
+- [x] Our vanilla buttons light up only under the mouse (no stuck blue after a click).
+
 ## Process
 - [x] GitHub Action `release.yml`: a `v*` tag uploads the jar to CurseForge and creates a GitHub release (needs `changelog/<version>.md`).
 

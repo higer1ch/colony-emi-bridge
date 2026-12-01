@@ -30,10 +30,18 @@ public class ColonyEmi
             guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
             guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+            guarded("requests button in recipe windows", e -> RequestsButton.onScreenInit(e)));
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+            guarded("teaching in recipe windows", e -> RequestsButton.onMouseClicked(e)));
         if (DomumCutterRecipe.isLoaded())
         {
             NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
                 guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+                guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+                guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
         }

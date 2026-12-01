@@ -1,8 +1,6 @@
 package com.higer1ch.colonyemi;
 
 import com.ldtteam.blockui.BOScreen;
-import com.ldtteam.blockui.PaneBuilders;
-import com.ldtteam.blockui.controls.ButtonImage;
 import com.ldtteam.blockui.views.BOWindow;
 import com.minecolonies.api.colony.requestsystem.request.IRequest;
 import com.minecolonies.api.colony.requestsystem.requestable.IDeliverable;
@@ -59,7 +57,7 @@ public final class BuilderExport
         if (screen.getWindow() instanceof WindowResourceList window)
         {
             // Справа от имени строителя
-            addButton(screen, window, 168, 22, "colonyemi.export.tooltip",
+            addButton(screen, window, 168, 22, "colonyemi.export.tooltip", "colonyemi.export.empty",
                 BuilderMaterialsRecipe.BUILDER, () -> builderMaterials(window));
         }
         else if (screen.getWindow() instanceof WindowBuilderResModule window)
@@ -67,27 +65,29 @@ public final class BuilderExport
             // Вкладка «Ресурсы» в самой хижине строителя — правый верхний угол листа
             // (зеркально кнопке Crafters Ahead в левом углу, если она есть): внутри листа
             // (бумага — x 9..182, с рваным краем), справа от заголовка (он до x=160)
-            addButton(screen, window, 162, 11, "colonyemi.export.tooltip",
+            addButton(screen, window, 162, 11, "colonyemi.export.tooltip", "colonyemi.export.empty",
                 BuilderMaterialsRecipe.BUILDER, () -> missingOf(moduleOf(window)));
         }
         else if (screen.getWindow() instanceof WindowClipBoard window)
         {
             // В левом верхнем углу, напротив кнопки «!»: справа от заголовка места нет
             // (по-русски «Открытые запросы» длиннее и доходит почти до «!»)
-            addButton(screen, window, 26, 23, "colonyemi.export.requests.tooltip",
+            addButton(screen, window, 26, 23, "colonyemi.export.requests.tooltip", "colonyemi.export.requests.empty",
                 BuilderMaterialsRecipe.REQUESTS, () -> requestedItems(window));
         }
     }
 
     private static void addButton(
-        final BOScreen screen, final BOWindow window, final int x, final int y, final String tooltip,
+        final BOScreen screen, final BOWindow window, final int x, final int y, final String tooltip, final String emptyTooltip,
         final BuilderMaterialsRecipe.Kind kind, final Supplier<List<EmiIngredient>> materials)
     {
         if (window.findPaneByID(BUTTON_ID) != null)
         {
             return;
         }
-        final ButtonImage button = new ButtonImage();
+        // Пустой список — подсказка «Нет открытых запросов» / «Строителю ничего не нужно», нажатие ничего не делает
+        final HintButtons.Blockui button = new HintButtons.Blockui(() -> materials.get().isEmpty(),
+            Component.translatable(tooltip), Component.translatable(emptyTooltip));
         button.setID(BUTTON_ID);
         button.setImage(BUTTON_TEXTURE);
         button.setImageHighlight(BUTTON_TEXTURE_HIGHLIGHT);
@@ -96,7 +96,10 @@ public final class BuilderExport
         button.setHandler(b -> {
             try
             {
-                openTree(screen, kind, materials.get());
+                if (button.ready())
+                {
+                    openTree(screen, kind, materials.get());
+                }
             }
             catch (final RuntimeException | LinkageError e)
             {
@@ -105,9 +108,7 @@ public final class BuilderExport
         });
         try
         {
-            window.addChild(button);
-            // Подсказку — только после добавления: BlockUI требует, чтобы у кнопки уже было окно
-            PaneBuilders.singleLineTooltip(Component.translatable(tooltip), button);
+            button.addTo(window);
         }
         catch (final RuntimeException | LinkageError e)
         {
@@ -120,6 +121,7 @@ public final class BuilderExport
     {
         if (materials.isEmpty())
         {
+            // Пустой список: подсказка кнопки уже говорит «нет запросов» (HintButtons)
             return;
         }
         final BuilderMaterialsRecipe recipe = new BuilderMaterialsRecipe(kind, materials);
@@ -320,7 +322,7 @@ public final class BuilderExport
     }
 
     /** Закрытое поле окна MineColonies — ищем по типу, а не по имени (имена могут смениться). */
-    private static <T> T fieldOfType(final Object owner, final Class<?> ownerClass, final Class<T> type)
+    static <T> T fieldOfType(final Object owner, final Class<?> ownerClass, final Class<T> type)
     {
         for (final Field field : ownerClass.getDeclaredFields())
         {

@@ -1,6 +1,7 @@
 package com.higer1ch.colonyemi;
 
 import com.minecolonies.api.colony.IColonyManager;
+import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.core.colony.buildings.moduleviews.BuildingResourcesModuleView;
@@ -22,10 +23,24 @@ public final class ColonyNeeds
 {
     private ColonyNeeds() {}
 
-    /** Нужный блок и сколько его не хватает. */
-    public record Need(ItemStack stack, int count) {}
+    /**
+     * Нужный блок, сколько его не хватает и кому (имена строителей; пусто — блок из списка планшета).
+     */
+    public record Need(ItemStack stack, int count, List<String> who) {}
 
+    /** Блоки Domum Ornamentum, которые делаются в резаке. */
     public static List<Need> domumNeeds()
+    {
+        return collect(true);
+    }
+
+    /** Всё остальное, что нужно строителям (обычные предметы, без блоков Domum Ornamentum). */
+    public static List<Need> otherNeeds()
+    {
+        return collect(false);
+    }
+
+    private static List<Need> collect(final boolean domum)
     {
         final List<Need> needs = new ArrayList<>();
         final Minecraft mc = Minecraft.getInstance();
@@ -45,10 +60,11 @@ public final class ColonyNeeds
                     {
                         continue;
                     }
+                    final String who = builderName(colony, building);
                     for (final BuildingBuilderResource resource : resources.getResources().values())
                     {
                         final ItemStack stack = resource.getItemStack();
-                        add(needs, stack, resource.getAmount() - resource.getAvailable());
+                        add(needs, stack, resource.getAmount() - resource.getAvailable(), who, domum);
                     }
                 }
             }
@@ -62,19 +78,38 @@ public final class ColonyNeeds
         {
             if (ingredient instanceof EmiStack stack && !contains(needs, stack.getItemStack()))
             {
-                add(needs, stack.getItemStack(), (int) stack.getAmount());
+                add(needs, stack.getItemStack(), (int) stack.getAmount(), null, domum);
             }
         }
         return needs;
     }
 
-    private static void add(final List<Need> needs, final ItemStack stack, final int missing)
+    /** Имя строителя (колониста) или, если строителя нет, название хижины. */
+    private static String builderName(final IColonyView colony, final IBuildingView building)
     {
-        if (missing <= 0 || stack == null || stack.isEmpty() || !DomumCutterRecipe.isDomumBlock(stack))
+        for (final int id : building.getAllAssignedCitizens())
+        {
+            final ICitizenDataView citizen = colony.getCitizen(id);
+            if (citizen != null)
+            {
+                return citizen.getName();
+            }
+        }
+        return net.minecraft.network.chat.Component.translatable(building.getBuildingDisplayName()).getString();
+    }
+
+    private static void add(final List<Need> needs, final ItemStack stack, final int missing, final String who, final boolean domum)
+    {
+        if (missing <= 0 || stack == null || stack.isEmpty())
         {
             return;
         }
-        if (!DomumCutterRecipe.isCutterCraftable(stack))
+        final boolean isDomum = DomumCutterRecipe.isLoaded() && DomumCutterRecipe.isDomumBlock(stack);
+        if (isDomum != domum)
+        {
+            return;
+        }
+        if (domum && !DomumCutterRecipe.isCutterCraftable(stack))
         {
             final String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (loggedSkipped.add(id))
@@ -88,11 +123,17 @@ public final class ColonyNeeds
         {
             if (ItemStack.isSameItemSameComponents(needs.get(i).stack(), stack))
             {
-                needs.set(i, new Need(needs.get(i).stack(), needs.get(i).count() + missing));
+                final Need old = needs.get(i);
+                final List<String> names = new ArrayList<>(old.who());
+                if (who != null && !names.contains(who))
+                {
+                    names.add(who);
+                }
+                needs.set(i, new Need(old.stack(), old.count() + missing, names));
                 return;
             }
         }
-        needs.add(new Need(stack.copyWithCount(1), missing));
+        needs.add(new Need(stack.copyWithCount(1), missing, who == null ? List.of() : List.of(who)));
     }
 
     /** Что уже записали в лог как «не для резака» — чтобы не повторять каждую секунду. */

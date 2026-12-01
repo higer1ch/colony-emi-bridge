@@ -1,0 +1,19 @@
+<!-- Same layout as MineColonies' "Open requests" (layouthuts/layoutselectrequest.xml, GPL-3.0, MineColonies team);
+     texts are set from code -->
+<window xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/ldtteam/BlockUI/version/main/src/main/resources/assets/blockui/gui/block_ui.xsd"
+    size="190 244">
+    <image source="minecolonies:textures/gui/builderhut/builder_paper.png" size="190 244"/>
+    <text id="title" size="120 11" pos="30 14" textalign="MIDDLE" color="black"/>
+    <button id="cancel" label="X" color="red" pos="160 11" size="14 15"
+                 source="minecolonies:textures/gui/builderhut/builder_button_mini.png"/>
+
+    <list id="needs" size="170 170" pos="13 30">
+        <box size="100% 40" linewidth="1">
+            <itemicon id="stack" size="16 16" pos="1 3"/>
+            <text id="name" size="148 12" pos="20 1" color="black"/>
+            <text id="who" size="148 12" pos="20 13" color="black"/>
+            <button id="select" size="37 16" pos="20 23" color="black"
+                         source="minecolonies:textures/gui/builderhut/builder_button_small.png"/>
+        </box>
+    </list>
+</window>

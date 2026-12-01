@@ -1,0 +1,339 @@
+package com.higer1ch.colonyemi;
+
+import com.minecolonies.api.colony.buildings.modules.ICraftingBuildingModule;
+import com.minecolonies.api.colony.buildings.registry.BuildingEntry;
+import com.minecolonies.api.colony.requestsystem.manager.IRequestManager;
+import com.minecolonies.api.colony.requestsystem.request.IRequest;
+import com.minecolonies.api.colony.requestsystem.token.IToken;
+import com.minecolonies.api.crafting.ModCraftingTypes;
+import com.minecolonies.api.crafting.registry.CraftingType;
+import com.minecolonies.api.crafting.IGenericRecipe;
+import com.minecolonies.core.colony.crafting.GenericRecipeUtils;
+import com.minecolonies.core.colony.crafting.RecipeAnalyzer;
+import com.minecolonies.api.colony.buildings.views.IBuildingView;
+import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import java.util.ArrayList;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
+import java.util.HashSet;
+import java.util.Set;
+import com.minecolonies.api.colony.requestsystem.requestable.IConcreteDeliverable;
+import com.minecolonies.api.util.constant.WindowConstants;
+import com.minecolonies.core.client.gui.containers.WindowCrafting;
+import com.minecolonies.core.client.gui.containers.WindowFurnaceCrafting;
+import com.minecolonies.core.client.gui.modules.building.WindowSelectRequest;
+import com.minecolonies.core.colony.buildings.moduleviews.CraftingModuleView;
+import com.minecolonies.core.colony.buildings.views.AbstractBuildingView;
+import com.minecolonies.core.util.DomumOrnamentumUtils;
+import dev.emi.emi.api.EmiApi;
+import dev.emi.emi.api.stack.EmiIngredient;
+import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Кнопка «Открытые запросы» в окнах обучения рецептам (верстак и печь ремесленника).
+ * <p>
+ * В MineColonies такая кнопка есть, но видна только с JEI ({@code Compatibility.jeiProxy.isLoaded()})
+ * и рецепты открывает тоже в JEI. Без JEI ставим свою на то же место: тот же список запросов
+ * ({@link WindowSelectRequest}), а рецепты выбранного предмета — в EMI.
+ */
+public final class RequestsButton
+{
+    // Позиции — как у кнопки MineColonies (WindowCrafting / WindowFurnaceCrafting: REQUEST_X_OFFSET, REQUEST_Y_OFFSET)
+    private static final int CRAFTING_X = 100;
+    private static final int FURNACE_X = 90;
+    private static final int CENTER_Y = 70;
+    private static final int NEEDS_TOP = 16;
+
+    private RequestsButton() {}
+
+    public static void onScreenInit(final ScreenEvent.Init.Post event)
+    {
+        if (event.getScreen() instanceof WindowCrafting window)
+        {
+            add(event, window, window.getBuildingView(), window.getMenu().getModuleId(), CRAFTING_X, false);
+        }
+        else if (event.getScreen() instanceof WindowFurnaceCrafting window)
+        {
+            add(event, window, window.getBuildingView(), window.getMenu().getModuleId(), FURNACE_X, true);
+        }
+    }
+
+    private static void add(
+        final ScreenEvent.Init.Post event, final AbstractContainerScreen<?> screen,
+        final AbstractBuildingView building, final int moduleId, final int centerX, final boolean furnace)
+    {
+        if (!(building.getModuleView(moduleId) instanceof CraftingModuleView module))
+        {
+            return;
+        }
+        final int width = WindowConstants.CRAFTING_SWITCH_SIZE.width;
+        final int height = WindowConstants.CRAFTING_SWITCH_SIZE.height;
+        final int left = screen.getGuiLeft() + centerX - width / 2;
+        final int top = screen.getGuiTop() + CENTER_Y - height;
+        // С JEI работает родная кнопка MineColonies — вторая не нужна
+        // Пусто — подсказка «Нет запросов», нажатие ничего не делает; подсветка только под мышью (HintButtons)
+        final Component none = Component.translatable("colonyemi.needs.none");
+        if (!ModList.get().isLoaded("jei"))
+        {
+            event.addListener(new HintButtons.Vanilla(left, top, width, height, WindowConstants.CRAFTING_LIST,
+                () -> requests(module, teachable(module, furnace), new HashMap<>()).isEmpty(),
+                Component.translatable("colonyemi.requests.tooltip"), none,
+                () -> openRequests(screen, module, furnace)));
+        }
+        // «Понадобится строителям» — над стрелкой, в одной колонке с кнопкой-списком (она под стрелкой), тот же
+        // размер и вид. Стрелка — y 35..49, надпись окна — y 8..15: кнопка 18 px на y 16 встаёт между ними
+        event.addListener(new HintButtons.Vanilla(left, screen.getGuiTop() + NEEDS_TOP, width, height, NEEDS_SPRITES,
+            () -> needed(module, furnace).isEmpty(),
+            Component.translatable("colonyemi.do_needs.tooltip"), none,
+            () -> openNeeds(screen, module, furnace)));
+    }
+
+    /**
+     * Те же запросы, что покажет список MineColonies (WindowSelectRequest.getOpenRequests): запросы, ждущие игрока,
+     * и их родители, — с нашим отбором. Нужно, чтобы заранее знать, пуст ли список.
+     */
+    private static List<IRequest<?>> requests(final CraftingModuleView module, final Set<Item> teachable,
+        final Map<IRequest<?>, List<ItemStack>> items)
+    {
+        final List<IRequest<?>> result = new ArrayList<>();
+        final IRequestManager manager = module.getBuildingView().getColony().getRequestManager();
+        final Set<IToken<?>> tokens = new HashSet<>();
+        tokens.addAll(manager.getPlayerResolver().getAllAssignedRequests());
+        tokens.addAll(manager.getRetryingRequestResolver().getAllAssignedRequests());
+        for (final IToken<?> token : tokens)
+        {
+            IRequest<?> request = manager.getRequestForToken(token);
+            while (request != null && !result.contains(request))
+            {
+                if (matches(request, items, teachable))
+                {
+                    result.add(request);
+                }
+                request = request.hasParent() ? manager.getRequestForToken(request.getParent()) : null;
+            }
+        }
+        return result;
+    }
+
+    private static final WidgetSprites NEEDS_SPRITES = new WidgetSprites(
+        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "craftingneeds"),
+        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "craftingneeds_hover"));
+
+    // ---------------------------------------------------------------- «Понадобится строителям»
+
+    /** Предметы, которым игрок только что научил (кнопка «Готово»): рецепты с сервера приходят в окно не сразу. */
+    private static final Set<Item> TAUGHT = new HashSet<>();
+
+    private static void openNeeds(final AbstractContainerScreen<?> screen, final CraftingModuleView module, final boolean furnace)
+    {
+        final List<ColonyNeeds.Need> needs = needed(module, furnace);
+        // Пусто — подсказка кнопки уже говорит «нет запросов»
+        if (needs.isEmpty())
+        {
+            return;
+        }
+        new NeedsWindow(module, needs,
+            stack -> {
+                // Как с «Открытыми запросами»: вернуть окно обучения и показать рецепт в EMI, там «+» заполнит сетку
+                Minecraft.getInstance().setScreen(screen);
+                EmiApi.displayRecipes(EmiStack.of(stack));
+            },
+            () -> Minecraft.getInstance().setScreen(screen)).open();
+    }
+
+    /** Что нужно строителям, этот ремесленник может выучить в этом окне, а в колонии этого ещё никто не умеет. */
+    private static List<ColonyNeeds.Need> needed(final CraftingModuleView module, final boolean furnace)
+    {
+        final Set<Item> teachable = teachable(module, furnace);
+        if (teachable == null)
+        {
+            // Не вышло узнать, что умеет ремесленник (ошибка уже в логе) — без этого список был бы чужим
+            return List.of();
+        }
+        // Что уже умеет кто-то в колонии — заказывать это можно и так, учить не нужно
+        final Set<Item> known = new HashSet<>();
+        for (final IBuildingView building : module.getBuildingView().getColony().getClientBuildingManager().getBuildings().values())
+        {
+            for (final CraftingModuleView crafting : building.getModuleViews(CraftingModuleView.class))
+            {
+                crafting.getRecipes().forEach(r -> known.add(r.getPrimaryOutput().getItem()));
+            }
+        }
+        final List<ColonyNeeds.Need> needs = new ArrayList<>();
+        for (final ColonyNeeds.Need need : ColonyNeeds.otherNeeds())
+        {
+            final Item item = need.stack().getItem();
+            if (teachable.contains(item) && !known.contains(item) && !TAUGHT.contains(item))
+            {
+                needs.add(need);
+            }
+        }
+        return needs;
+    }
+
+    /** Клик в окне обучения: если по «Готово» — запоминаем, чему учим (результат в сетке). */
+    public static void onMouseClicked(final ScreenEvent.MouseButtonPressed.Pre event)
+    {
+        final ItemStack result;
+        final AbstractBuildingView building;
+        final int moduleId;
+        if (event.getScreen() instanceof WindowCrafting window)
+        {
+            result = window.getMenu().craftResult.getItem(0);
+            building = window.getBuildingView();
+            moduleId = window.getMenu().getModuleId();
+        }
+        else if (event.getScreen() instanceof WindowFurnaceCrafting window)
+        {
+            // Слоты печи обучения: 0 — вход, 1 — результат (ContainerCraftingFurnace)
+            result = window.getMenu().getSlot(1).getItem();
+            building = window.getBuildingView();
+            moduleId = window.getMenu().getModuleId();
+        }
+        else
+        {
+            return;
+        }
+        final AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) event.getScreen();
+        // «Готово» у MineColonies: x+1, y+170, 150×20 (WindowCrafting/WindowFurnaceCrafting: BUTTON_*)
+        final double x = event.getMouseX() - screen.getGuiLeft();
+        final double y = event.getMouseY() - screen.getGuiTop();
+        if (x < 1 || x >= 151 || y < 170 || y >= 190 || result.isEmpty())
+        {
+            return;
+        }
+        // Мест под рецепты нет — MineColonies не выучит, и прятать предмет нельзя
+        if (building.getModuleView(moduleId) instanceof CraftingModuleView module && module.getRecipes().size() >= module.getMaxRecipes())
+        {
+            return;
+        }
+        TAUGHT.add(result.getItem());
+    }
+
+    private static void openRequests(final AbstractContainerScreen<?> screen, final CraftingModuleView module, final boolean furnace)
+    {
+        // null — не удалось узнать, что умеет ремесленник: тогда показываем всё, как MineColonies
+        final Set<Item> teachable = teachable(module, furnace);
+        // Какие предметы просит каждый запрос — запоминаем, пока список фильтрует запросы
+        final Map<IRequest<?>, List<ItemStack>> items = new HashMap<>();
+        new WindowSelectRequest(module,
+            request -> matches(request, items, teachable),
+            request -> {
+                // Как в MineColonies: сначала вернуть окно рецептов, потом показать рецепты поверх него
+                Minecraft.getInstance().setScreen(screen);
+                final List<ItemStack> stacks = request == null ? List.of() : items.getOrDefault(request, List.of());
+                if (!stacks.isEmpty())
+                {
+                    EmiApi.displayRecipes(EmiIngredient.of(stacks.stream().map(EmiStack::of).toList()));
+                }
+            }).open();
+    }
+
+    /**
+     * Отбор как у MineColonies (WindowCrafting.matchingRequest: блоки Domum Ornamentum — не здесь), плюс то, чего
+     * MineColonies не делает («todo filter?»): только запросы, рецепт для которых этот ремесленник может выучить.
+     */
+    private static boolean matches(final IRequest<?> request, final Map<IRequest<?>, List<ItemStack>> items, final Set<Item> teachable)
+    {
+        if (!DomumOrnamentumUtils.getRequestedStack(request).isEmpty())
+        {
+            return false;
+        }
+        if (request.getRequest() instanceof IConcreteDeliverable deliverable)
+        {
+            final List<ItemStack> requested = deliverable.getRequestedItems();
+            if (teachable != null && requested.stream().noneMatch(s -> teachable.contains(s.getItem())))
+            {
+                return false;
+            }
+            items.put(request, requested);
+            return true;
+        }
+        return false;
+    }
+
+    // ---------------------------------------------------------------- что ремесленник может выучить
+
+    /** Кэш: ключ модуля + окно → предметы. Сбрасывается, когда меняются рецепты мира (другой мир, /reload). */
+    private static final Map<String, Set<Item>> TEACHABLE = new HashMap<>();
+    private static RecipeManager cachedFor;
+    private static Map<CraftingType, List<IGenericRecipe>> vanilla;
+
+    /**
+     * Что ремесленник может выучить в этом окне — так же, как это считает интеграция MineColonies с JEI
+     * (JEIPlugin + RecipeAnalyzer.findRecipes): серверный модуль без здания и его isRecipeCompatible.
+     *
+     * @return предметы-результаты или null, если посчитать не вышло
+     */
+    private static Set<Item> teachable(final CraftingModuleView view, final boolean furnace)
+    {
+        try
+        {
+            final Level level = Minecraft.getInstance().level;
+            if (level == null || view.getProducer() == null)
+            {
+                return null;
+            }
+            final RecipeManager recipes = level.getRecipeManager();
+            if (recipes != cachedFor)
+            {
+                TEACHABLE.clear();
+                vanilla = null;
+                cachedFor = recipes;
+            }
+            final String key = view.getProducer().key + (furnace ? "|furnace" : "|crafting");
+            final Set<Item> cached = TEACHABLE.get(key);
+            if (cached != null)
+            {
+                return cached;
+            }
+            if (!(BuildingEntry.produceModuleWithoutBuilding(view.getProducer().key) instanceof ICraftingBuildingModule crafting))
+            {
+                return null;
+            }
+            if (vanilla == null)
+            {
+                vanilla = RecipeAnalyzer.buildVanillaRecipesMap(recipes, level);
+            }
+            // Окно верстака учит только крафту, окно печи — только плавке
+            final List<CraftingType> types = furnace
+                ? List.of(ModCraftingTypes.SMELTING.get())
+                : List.of(ModCraftingTypes.SMALL_CRAFTING.get(), ModCraftingTypes.LARGE_CRAFTING.get());
+            final Set<Item> result = new HashSet<>();
+            for (final CraftingType type : types)
+            {
+                if (!crafting.canLearn(type))
+                {
+                    continue;
+                }
+                for (final IGenericRecipe recipe : vanilla.getOrDefault(type, List.of()))
+                {
+                    final IGenericRecipe safe = GenericRecipeUtils.filterInputs(recipe, crafting.getIngredientValidator());
+                    if (crafting.isRecipeCompatible(safe) && !safe.getPrimaryOutput().isEmpty())
+                    {
+                        result.add(safe.getPrimaryOutput().getItem());
+                    }
+                }
+            }
+            TEACHABLE.put(key, result);
+            return result;
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.warn("Could not work out what this crafter can learn, showing all requests", e);
+            return null;
+        }
+    }
+}

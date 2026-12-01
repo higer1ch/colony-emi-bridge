@@ -53,4 +53,4 @@ The jar appears in `build/libs/`. `./gradlew runClient` starts a development cli
 
 GPL-3.0. Colony EMI Bridge is an unofficial addon and is not affiliated with the MineColonies, Domum Ornamentum or EMI teams.
 
-The EMI button texture (`textures/gui/button_emi*.png`) is MineColonies' mini button (`builder_button_mini.png`, GPL-3.0, by the MineColonies team) with a book icon drawn on top.
+The EMI button texture (`textures/gui/button_emi*.png`) is MineColonies' mini button (`builder_button_mini.png`, GPL-3.0, by the MineColonies team) with a book icon drawn on top. The "Needed by builders" button (`textures/gui/button_needs*.png`) is MineColonies' list button (`citizen/detail_button.png`) with a calendar drawn instead of the list, and its window (`gui/do_needs.xml`) copies the layout of MineColonies' "Open requests" window.
