@@ -18,10 +18,11 @@ Things planned or postponed. Nothing here is urgent. Released: v0.3.0.
 - [x] Our vanilla buttons light up only under the mouse (no stuck blue after a click).
 
 ## For 0.3.1
-- [x] (01.12, from playing) "Open requests" in a teaching window listed items this crafter already has a recipe for (e.g. planks at the carpenter) — now only what it could still learn. Not committed yet, not tested in-game.
+- [x] (01.12, from playing) "Open requests" in a teaching window listed items this crafter already has a recipe for (e.g. planks at the carpenter) — now only what it could still learn. Committed e451979, tested in-game 01.12.
 
 ## Process
 - [x] GitHub Action `release.yml`: a `v*` tag uploads the jar to CurseForge and creates a GitHub release (needs `changelog/<version>.md`).
 
 ## Later
 - [ ] Ports to other Minecraft / MineColonies versions.
+- [ ] (01.12, from playing) MineColonies' own request list in the DO cutter's recipe window keeps a request after the recipe is learned. Not our list; fixing it would need a mixin into MineColonies (not allowed for addons). Maybe report upstream.
