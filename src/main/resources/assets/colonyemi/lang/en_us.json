@@ -16,5 +16,7 @@
   "colonyemi.do_needs.title": "Needed by builders",
   "colonyemi.do_needs.select": "Select",
   "colonyemi.do_needs.from_clipboard": "From the clipboard list",
-  "colonyemi.needs.none": "No requests"
+  "colonyemi.needs.none": "No requests",
+  "colonyemi.config.teachWithoutItems": "Teach recipes without items",
+  "colonyemi.config.teachWithoutItems.tooltip": "\"+\" in EMI fills a crafter's teaching grid even when the items are not in your inventory. Always on in creative."
 }

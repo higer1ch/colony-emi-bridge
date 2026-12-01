@@ -12,6 +12,7 @@ import dev.emi.emi.api.recipe.handler.EmiRecipeHandler;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,17 +23,48 @@ import java.util.Map;
 /**
  * «+» в EMI для окон обучения рецептам ремесленника (верстак и печь) — так же, как это делает MineColonies с JEI
  * (PrivateCraftingTeachingTransferHandler / PrivateSmeltingTeachingTransferHandler): сетка обучения «призрачная»,
- * предметы в неё кладутся копиями и не берутся из инвентаря. Поэтому «+» работает без предметов — и в креативе,
- * и в выживании, ничего не тратя.
+ * предметы в неё кладутся копиями и не берутся из инвентаря, ничего не тратится. Без предметов в инвентаре «+»
+ * работает в творческом режиме, а в выживании — только с настройкой teachWithoutItems (по умолчанию выкл).
  */
 public final class TeachingFillHandler
 {
     private TeachingFillHandler() {}
 
-    /** Инвентарь для EMI не важен: предметы не нужны. Пустой — чтобы EMI не подсвечивал «нет ингредиентов». */
-    private static EmiPlayerInventory noInventory()
+    /**
+     * Инвентарь игрока для EMI: по нему EMI подсвечивает недостающие ингредиенты и решает, активна ли «+».
+     * Не EmiPlayerInventory.of(player): он сам спрашивает инвентарь у этого обработчика — бесконечная рекурсия.
+     */
+    private static EmiPlayerInventory playerInventory()
     {
-        return new EmiPlayerInventory(List.of());
+        final LocalPlayer player = Minecraft.getInstance().player;
+        final List<EmiStack> stacks = new java.util.ArrayList<>();
+        if (player != null)
+        {
+            for (final ItemStack stack : player.getInventory().items)
+            {
+                if (!stack.isEmpty())
+                {
+                    stacks.add(EmiStack.of(stack, stack.getCount()));
+                }
+            }
+        }
+        return new EmiPlayerInventory(stacks);
+    }
+
+    /**
+     * Можно ли учить рецепт, не имея предметов. Сетка обучения «призрачная» и ничего не тратит, поэтому технически
+     * предметы не нужны. Но в выживании это по умолчанию выключено (отзыв 01.12: удобно, но должно быть опцией):
+     * в творческом режиме — всегда, в выживании — только с настройкой teachWithoutItems.
+     */
+    private static boolean itemsNotNeeded()
+    {
+        final LocalPlayer player = Minecraft.getInstance().player;
+        return (player != null && player.getAbilities().instabuild) || ColonyEmiConfig.teachWithoutItems();
+    }
+
+    private static boolean haveItems(final EmiRecipe recipe, final EmiCraftContext<?> context)
+    {
+        return itemsNotNeeded() || context.getInventory().canCraft(recipe);
     }
 
     /**
@@ -65,7 +97,7 @@ public final class TeachingFillHandler
         @Override
         public EmiPlayerInventory getInventory(final AbstractContainerScreen<ContainerCrafting> screen)
         {
-            return noInventory();
+            return playerInventory();
         }
 
         @Override
@@ -77,7 +109,7 @@ public final class TeachingFillHandler
         @Override
         public boolean canCraft(final EmiRecipe recipe, final EmiCraftContext<ContainerCrafting> context)
         {
-            return grid(recipe, context.getScreenHandler().isComplete()) != null;
+            return grid(recipe, context.getScreenHandler().isComplete()) != null && haveItems(recipe, context);
         }
 
         @Override
@@ -210,7 +242,7 @@ public final class TeachingFillHandler
         @Override
         public EmiPlayerInventory getInventory(final AbstractContainerScreen<ContainerCraftingFurnace> screen)
         {
-            return noInventory();
+            return playerInventory();
         }
 
         @Override
@@ -222,7 +254,7 @@ public final class TeachingFillHandler
         @Override
         public boolean canCraft(final EmiRecipe recipe, final EmiCraftContext<ContainerCraftingFurnace> context)
         {
-            return !input(recipe).isEmpty();
+            return !input(recipe).isEmpty() && haveItems(recipe, context);
         }
 
         @Override

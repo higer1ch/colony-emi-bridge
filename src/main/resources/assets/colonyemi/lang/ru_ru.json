@@ -16,5 +16,7 @@
   "colonyemi.do_needs.title": "Понадобится строителям",
   "colonyemi.do_needs.select": "Выбрать",
   "colonyemi.do_needs.from_clipboard": "Из списка планшета",
-  "colonyemi.needs.none": "Нет запросов"
+  "colonyemi.needs.none": "Нет запросов",
+  "colonyemi.config.teachWithoutItems": "Учить рецепты без предметов",
+  "colonyemi.config.teachWithoutItems.tooltip": "«+» в EMI заполняет сетку обучения ремесленника, даже если предметов нет в инвентаре. В творческом режиме работает всегда."
 }

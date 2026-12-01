@@ -2,7 +2,11 @@ package com.higer1ch.colonyemi;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.Event;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -19,8 +23,12 @@ public class ColonyEmi
     public static final String MOD_ID = "colonyemi";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
-    public ColonyEmi()
+    public ColonyEmi(final ModContainer modContainer)
     {
+        // Настройки (клиентские) и экран для них в списке модов
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ColonyEmiConfig.SPEC);
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+
         // Обработчики вызываются лямбдами, а не ссылками на методы (ColonyEmiKeys::onKeyPressed):
         // так их классы загружаются только при первом событии, внутри защиты guarded, а не здесь,
         // при загрузке мода, где ошибка остановила бы запуск игры
