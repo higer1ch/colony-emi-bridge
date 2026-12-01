@@ -1,7 +1,6 @@
 package com.higer1ch.colonyemi;
 
 import com.ldtteam.domumornamentum.block.ModBlocks;
-import com.ldtteam.domumornamentum.component.ModDataComponents;
 import com.ldtteam.domumornamentum.container.ArchitectsCutterContainer;
 import dev.emi.emi.api.recipe.EmiPlayerInventory;
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -186,7 +185,7 @@ public final class CutterFillHandler implements EmiRecipeHandler<ArchitectsCutte
             {
                 continue;
             }
-            if (!already.isEmpty() && !ItemStack.isSameItemSameComponents(stack, already))
+            if (!already.isEmpty() && !ItemStack.isSameItemSameTags(stack, already))
             {
                 continue;
             }
@@ -267,7 +266,7 @@ public final class CutterFillHandler implements EmiRecipeHandler<ArchitectsCutte
         // Формы в одной группе бывают одним и тем же предметом с разными данными (состоянием блока),
         // поэтому сначала ищем точное совпадение без текстур, и только потом — просто по предмету
         final ItemStack shape = result.copy();
-        shape.remove(ModDataComponents.TEXTURE_DATA.get());
+        shape.removeTagKey(DomumCutterRecipe.TEXTURE_TAG);
         int[] byItem = null;
         for (int g = 0; g < keys.size(); g++)
         {
@@ -280,8 +279,8 @@ public final class CutterFillHandler implements EmiRecipeHandler<ArchitectsCutte
                     continue;
                 }
                 final ItemStack bare = variant.copy();
-                bare.remove(ModDataComponents.TEXTURE_DATA.get());
-                if (ItemStack.isSameItemSameComponents(bare, shape))
+                bare.removeTagKey(DomumCutterRecipe.TEXTURE_TAG);
+                if (ItemStack.isSameItemSameTags(bare, shape))
                 {
                     press(gameMode, player, menu, keys.size(), g, v);
                     return;

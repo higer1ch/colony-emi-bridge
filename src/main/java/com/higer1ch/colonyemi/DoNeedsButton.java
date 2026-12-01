@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 
 import com.ldtteam.blockui.Pane;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,9 +44,9 @@ public final class DoNeedsButton
     // Календарь («понадобится потом»), нарисованный на кнопке-списке MineColonies (citizen/detail_button.png),
     // — чтобы выглядела как соседняя родная кнопка «Открытые запросы» (у неё подсветки нет, у нашей тоже)
     private static final ResourceLocation ICON =
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_needs.png");
+        new ResourceLocation(ColonyEmi.MOD_ID, "textures/gui/button_needs.png");
     private static final ResourceLocation ICON_HIGHLIGHT =
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_needs_highlight.png");
+        new ResourceLocation(ColonyEmi.MOD_ID, "textures/gui/button_needs_highlight.png");
 
     private DoNeedsButton() {}
 
@@ -63,8 +63,8 @@ public final class DoNeedsButton
         final HintButtons.Blockui button = new HintButtons.Blockui(() -> neededFor(window).isEmpty(),
             Component.translatable("colonyemi.do_needs.tooltip"), Component.translatable("colonyemi.needs.none"));
         button.setID(BUTTON_ID);
-        button.setImage(ICON);
-        button.setImageHighlight(ICON_HIGHLIGHT);
+        button.setImage(ICON, false);
+        button.setImageHighlight(ICON_HIGHLIGHT, false);
         button.setSize(16, 16);
         // Напротив «Вход1», над родной кнопкой «Открытые запросы» (layoutdocrafting.xml: request — 155,51, 16×16,
         // напротив «Вход2»; строки входов по 17 px) — по кнопке на строку, в одну колонку, того же размера
@@ -179,8 +179,8 @@ public final class DoNeedsButton
         {
             final ItemStack stack = need.stack();
             if (canMake(module, stack)
-                && known.stream().noneMatch(r -> ItemStack.isSameItemSameComponents(r.getPrimaryOutput(), stack))
-                && !Taught.contains(taughtKey(module, materials(MaterialTextureData.readFromItemStack(stack).getTexturedComponents().values()))))
+                && known.stream().noneMatch(r -> ItemStack.isSameItemSameTags(r.getPrimaryOutput(), stack))
+                && !Taught.contains(taughtKey(module, materials(DomumCutterRecipe.textures(stack).getTexturedComponents().values()))))
             {
                 result.add(need);
             }
@@ -191,7 +191,7 @@ public final class DoNeedsButton
     /** Как в MineColonies (DOCraftingWindow.matchingRequest): хотя бы один материал блока подходит этому ремесленнику. */
     private static boolean canMake(final DOCraftingModuleView module, final ItemStack stack)
     {
-        final MaterialTextureData textures = MaterialTextureData.readFromItemStack(stack);
+        final MaterialTextureData textures = DomumCutterRecipe.textures(stack);
         if (textures.isEmpty())
         {
             return false;
@@ -211,7 +211,7 @@ public final class DoNeedsButton
     static void fill(final DOCraftingWindow window, final ItemStack stack)
     {
         final IMateriallyTexturedBlock block = DomumOrnamentumUtils.getBlock(stack);
-        final MaterialTextureData textures = MaterialTextureData.readFromItemStack(stack);
+        final MaterialTextureData textures = DomumCutterRecipe.textures(stack);
         if (block == null || textures.isEmpty())
         {
             return;

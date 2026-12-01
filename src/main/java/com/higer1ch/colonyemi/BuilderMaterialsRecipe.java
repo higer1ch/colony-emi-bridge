@@ -29,7 +29,7 @@ public final class BuilderMaterialsRecipe extends BasicEmiRecipe
 
     public BuilderMaterialsRecipe(final Kind kind, final List<? extends EmiIngredient> materials)
     {
-        super(kind.category(), ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "/" + kind.id),
+        super(kind.category(), new ResourceLocation(ColonyEmi.MOD_ID, "/" + kind.id),
             COLUMNS * 18 + 58, Math.max(26, (materials.size() + COLUMNS - 1) / COLUMNS * 18));
         this.inputs = new ArrayList<>(materials);
         this.outputs = List.of(kind.icon());
@@ -64,7 +64,7 @@ public final class BuilderMaterialsRecipe extends BasicEmiRecipe
         {
             if (category == null)
             {
-                category = new EmiRecipeCategory(ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, id), icon())
+                category = new EmiRecipeCategory(new ResourceLocation(ColonyEmi.MOD_ID, id), icon())
                 {
                     @Override
                     public Component getName()
@@ -78,7 +78,7 @@ public final class BuilderMaterialsRecipe extends BasicEmiRecipe
 
         private EmiStack icon()
         {
-            final var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("minecolonies", iconItem));
+            final var item = BuiltInRegistries.ITEM.get(new ResourceLocation("minecolonies", iconItem));
             return EmiStack.of(item == Items.AIR ? Items.CRAFTING_TABLE : item);
         }
     }

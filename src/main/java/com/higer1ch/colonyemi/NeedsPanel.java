@@ -178,7 +178,7 @@ public final class NeedsPanel extends AbstractWidget
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollX, final double scrollY)
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollY)
     {
         if (!isMouseOver(mouseX, mouseY))
         {

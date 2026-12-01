@@ -6,8 +6,8 @@ import com.ldtteam.blockui.controls.Tooltip;
 import com.ldtteam.blockui.views.View;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
-import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.BooleanSupplier;
 
@@ -109,10 +109,15 @@ public final class HintButtons
         private long checkedAt;
         private boolean wasEmpty;
 
-        public Vanilla(final int x, final int y, final int width, final int height, final WidgetSprites sprites,
+        /**
+         * Картинка — лист {@code texture} размером texWidth×texHeight: обычный вид с (u, 0), подсвеченный — на
+         * height + 1 ниже (так устроены кнопки MineColonies 1.20.1, например craftingswitch.png).
+         */
+        public Vanilla(final int x, final int y, final int width, final int height,
+            final ResourceLocation texture, final int u, final int texWidth, final int texHeight,
             final BooleanSupplier empty, final Component normal, final Component emptyText, final Runnable onPress)
         {
-            super(x, y, width, height, sprites, b -> {});
+            super(x, y, width, height, u, 0, height + 1, texture, texWidth, texHeight, b -> {});
             this.empty = empty;
             this.normal = normal;
             this.emptyText = emptyText;

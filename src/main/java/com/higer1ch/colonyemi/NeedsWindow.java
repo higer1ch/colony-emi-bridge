@@ -28,7 +28,7 @@ public class NeedsWindow extends AbstractModuleWindow<CraftingModuleView>
     public NeedsWindow(final CraftingModuleView module, final List<ColonyNeeds.Need> needs,
         final Consumer<ItemStack> onSelect, final Runnable onCancel)
     {
-        super(module, ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "gui/do_needs.xml"));
+        super(module, new ResourceLocation(ColonyEmi.MOD_ID, "gui/do_needs.xml"));
         this.needs = needs;
         this.onSelect = onSelect;
         findPaneOfTypeByID("title", Text.class).setText(Component.translatable("colonyemi.do_needs.title"));

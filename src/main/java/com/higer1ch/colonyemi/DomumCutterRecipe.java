@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ import java.util.Map;
  */
 public final class DomumCutterRecipe extends BasicEmiRecipe
 {
-    public static final ResourceLocation CATEGORY_ID = ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "architects_cutter");
+    public static final ResourceLocation CATEGORY_ID = new ResourceLocation(ColonyEmi.MOD_ID, "architects_cutter");
 
     private static EmiRecipeCategory category;
 
@@ -46,7 +46,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final List<Integer> slots, final EmiStack cutter)
     {
-        super(category(), ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID,
+        super(category(), new ResourceLocation(ColonyEmi.MOD_ID,
             "/cutter/" + BuiltInRegistries.ITEM.getKey(result.getItem()).getPath() + "/" + Integer.toHexString(result.hashCode())),
             inputs.size() * 18 + 58, 26);
         this.inputs = inputs;
@@ -69,7 +69,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     public static boolean isLoaded()
     {
-        return net.neoforged.fml.ModList.get().isLoaded("domum_ornamentum");
+        return net.minecraftforge.fml.ModList.get().isLoaded("domum_ornamentum");
     }
 
     public static EmiRecipeCategory category()
@@ -92,6 +92,16 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
     public static EmiStack cutter()
     {
         return EmiStack.of(ModBlocks.getInstance().getArchitectsCutter());
+    }
+
+    /** NBT-тег с текстурами блока DO в 1.20.1 (в 1.21 это компонент предмета). */
+    public static final String TEXTURE_TAG = "textureData";
+
+    /** Текстуры блока DO из предмета (пусто, если их нет). */
+    public static MaterialTextureData textures(final ItemStack stack)
+    {
+        final net.minecraft.nbt.CompoundTag tag = stack.getTagElement(TEXTURE_TAG);
+        return tag == null ? MaterialTextureData.EMPTY : MaterialTextureData.deserializeFromNBT(tag);
     }
 
     public static boolean isDomumBlock(final ItemStack stack)
@@ -119,11 +129,11 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
         {
             // Рецепты меняются при входе в мир и /reload — пересчитываем для нового набора
             final java.util.Set<Block> blocks = new java.util.HashSet<>();
-            for (final RecipeHolder<?> holder : manager.getRecipes())
+            for (final Recipe<?> holder : manager.getRecipes())
             {
-                if (holder.value() instanceof ArchitectsCutterRecipe recipe)
+                if (holder instanceof ArchitectsCutterRecipe recipe)
                 {
-                    blocks.add(recipe.getBlock());
+                    blocks.add(BuiltInRegistries.BLOCK.get(recipe.getBlockName()));
                 }
             }
             cutterBlocks = blocks;
@@ -143,7 +153,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
         {
             return null;
         }
-        final Map<ResourceLocation, Block> textures = MaterialTextureData.readFromItemStack(stack).getTexturedComponents();
+        final Map<ResourceLocation, Block> textures = DomumCutterRecipe.textures(stack).getTexturedComponents();
 
         final List<EmiIngredient> inputs = new ArrayList<>();
         final List<Integer> slots = new ArrayList<>();
@@ -201,9 +211,9 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
         {
             return 1;
         }
-        for (final RecipeHolder<?> holder : level.getRecipeManager().getRecipes())
+        for (final Recipe<?> holder : level.getRecipeManager().getRecipes())
         {
-            if (holder.value() instanceof ArchitectsCutterRecipe recipe && recipe.getBlock() == block)
+            if (holder instanceof ArchitectsCutterRecipe recipe && BuiltInRegistries.BLOCK.get(recipe.getBlockName()) == block)
             {
                 return Math.max(1, recipe.getCount());
             }

@@ -11,7 +11,6 @@ import com.minecolonies.api.crafting.IGenericRecipe;
 import com.minecolonies.core.colony.crafting.GenericRecipeUtils;
 import com.minecolonies.core.colony.crafting.RecipeAnalyzer;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
-import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -35,8 +34,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.client.event.ScreenEvent;
 
 import java.util.HashMap;
 import java.util.List;
@@ -88,14 +87,17 @@ public final class RequestsButton
         final Component none = Component.translatable("colonyemi.needs.none");
         if (!ModList.get().isLoaded("jei"))
         {
-            event.addListener(new HintButtons.Vanilla(left, top, width, height, WindowConstants.CRAFTING_LIST,
+            // Картинка — родная кнопка-список MineColonies (вторая плитка craftingswitch.png, как в WindowCrafting)
+            event.addListener(new HintButtons.Vanilla(left, top, width, height,
+                WindowConstants.CRAFTING_SWITCH_TEXTURE, width + 1, 256, 256,
                 () -> requests(module, learnable(module, furnace), new HashMap<>()).isEmpty(),
                 Component.translatable("colonyemi.requests.tooltip"), none,
                 () -> openRequests(screen, module, furnace)));
         }
         // «Понадобится строителям» — над стрелкой, в одной колонке с кнопкой-списком (она под стрелкой), тот же
         // размер и вид. Стрелка — y 35..49, надпись окна — y 8..15: кнопка 18 px на y 16 встаёт между ними
-        event.addListener(new HintButtons.Vanilla(left, screen.getGuiTop() + NEEDS_TOP, width, height, NEEDS_SPRITES,
+        event.addListener(new HintButtons.Vanilla(left, screen.getGuiTop() + NEEDS_TOP, width, height,
+            NEEDS_TEXTURE, 0, NEEDS_TEXTURE_WIDTH, NEEDS_TEXTURE_HEIGHT,
             () -> needed(module, furnace).isEmpty(),
             Component.translatable("colonyemi.do_needs.tooltip"), none,
             () -> openNeeds(screen, module, furnace)));
@@ -128,9 +130,10 @@ public final class RequestsButton
         return result;
     }
 
-    private static final WidgetSprites NEEDS_SPRITES = new WidgetSprites(
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "craftingneeds"),
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "craftingneeds_hover"));
+    // Календарь на кнопке-списке: сверху обычный вид, на 19 px ниже — подсвеченный (как craftingswitch.png)
+    private static final ResourceLocation NEEDS_TEXTURE = new ResourceLocation(ColonyEmi.MOD_ID, "textures/gui/craftingneeds.png");
+    private static final int NEEDS_TEXTURE_WIDTH = 20;
+    private static final int NEEDS_TEXTURE_HEIGHT = 37;
 
     // ---------------------------------------------------------------- «Понадобится строителям»
 

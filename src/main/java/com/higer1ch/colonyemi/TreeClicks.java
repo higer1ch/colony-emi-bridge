@@ -6,7 +6,7 @@ import dev.emi.emi.bom.MaterialNode;
 import dev.emi.emi.screen.BoMScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import org.lwjgl.glfw.GLFW;
 
 /**

@@ -5,7 +5,7 @@ import dev.emi.emi.api.EmiApi;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 
 /**
  * Кнопка «EMI» у Architect's Cutter: открывает дерево рецептов EMI поверх резака.

@@ -121,7 +121,7 @@ public final class ColonyNeeds
         }
         for (int i = 0; i < needs.size(); i++)
         {
-            if (ItemStack.isSameItemSameComponents(needs.get(i).stack(), stack))
+            if (ItemStack.isSameItemSameTags(needs.get(i).stack(), stack))
             {
                 final Need old = needs.get(i);
                 final List<String> names = new ArrayList<>(old.who());
@@ -141,6 +141,6 @@ public final class ColonyNeeds
 
     private static boolean contains(final List<Need> needs, final ItemStack stack)
     {
-        return needs.stream().anyMatch(n -> ItemStack.isSameItemSameComponents(n.stack(), stack));
+        return needs.stream().anyMatch(n -> ItemStack.isSameItemSameTags(n.stack(), stack));
     }
 }

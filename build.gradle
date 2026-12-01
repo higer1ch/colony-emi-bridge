@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.149'
     id 'idea'
 }
 
@@ -20,10 +20,10 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = project.forge_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -34,7 +34,6 @@ neoForge {
         client {
             client()
             programArguments.addAll '--username', 'Dev1'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
     }
 
@@ -45,26 +44,21 @@ neoForge {
     }
 }
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 dependencies {
     // Только для компиляции: BlockUI приходит вместе с MineColonies, EMI — API
     // Полный EMI: нужен EmiConfig (клавиши из настроек EMI)
-    compileOnly "dev.emi:emi-neoforge:${emi_version}"
-    compileOnly "com.ldtteam:minecolonies:${minecolonies_version}"
-    compileOnly "com.ldtteam:blockui:${blockui_version}"
+    // mod*-конфигурации: моды 1.20.1 собраны в SRG-именах, их надо перемаппить
+    modCompileOnly "dev.emi:emi-forge:${emi_version}"
+    modCompileOnly "com.ldtteam:minecolonies:${minecolonies_version}"
+    modCompileOnly "com.ldtteam:blockui:${blockui_version}"
     // Domum Ornamentum — блоки с текстурами и Architect's Cutter (тоже приходит с MineColonies)
-    compileOnly "com.ldtteam:domum-ornamentum:${domum_version}"
+    modCompileOnly "com.ldtteam:domum_ornamentum:${domum_version}:universal"
 
     // Для тестового запуска (runClient): MineColonies + полный EMI
-    localRuntime "com.ldtteam:minecolonies:${minecolonies_version}"
-    localRuntime "dev.emi:emi-neoforge:${emi_version}"
-    // MineColonies тянет BlockUI 1.0.199, а игроки ставят 1.0.211 — запускаем с той же версией, что у них
-    localRuntime "com.ldtteam:blockui:${blockui_version}"
-    // То же с Domum Ornamentum: MineColonies тянет 1.0.223, а мод требует 1.0.236+ (иначе runClient не стартует)
-    localRuntime "com.ldtteam:domum-ornamentum:${domum_version}"
+    modRuntimeOnly "com.ldtteam:minecolonies:${minecolonies_version}"
+    modRuntimeOnly "dev.emi:emi-forge:${emi_version}"
+    modRuntimeOnly "com.ldtteam:blockui:${blockui_version}"
+    modRuntimeOnly "com.ldtteam:domum_ornamentum:${domum_version}:universal"
 }
 
 // GPL: текст лицензии — внутрь jar (имя берём заранее: внутри rename{} нельзя трогать project из-за кэша конфигурации)
@@ -79,7 +73,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            forge_version          : forge_version,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
@@ -92,7 +86,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     into "build/generated/sources/modMetadata"
 }
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

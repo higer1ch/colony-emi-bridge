@@ -141,7 +141,7 @@ public final class TeachingFillHandler
                 menu.getInv().setItem(2, grid.get(3));
                 menu.getInv().setItem(3, grid.get(4));
             }
-            new TransferRecipeCraftingTeachingMessage(grid, menu.isComplete()).sendToServer();
+            com.minecolonies.core.Network.getNetwork().sendToServer(new TransferRecipeCraftingTeachingMessage(grid, menu.isComplete()));
             Minecraft.getInstance().setScreen(context.getScreen());
             return true;
         }
@@ -274,7 +274,7 @@ public final class TeachingFillHandler
             context.getScreenHandler().setFurnaceInput(input);
             final Map<Integer, ItemStack> grid = new HashMap<>();
             grid.put(0, input);
-            new TransferRecipeCraftingTeachingMessage(grid, false).sendToServer();
+            com.minecolonies.core.Network.getNetwork().sendToServer(new TransferRecipeCraftingTeachingMessage(grid, false));
             Minecraft.getInstance().setScreen(context.getScreen());
             return true;
         }

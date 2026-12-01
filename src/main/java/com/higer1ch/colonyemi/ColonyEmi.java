@@ -1,58 +1,66 @@
 package com.higer1ch.colonyemi;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import java.util.function.Consumer;
 
 /**
- * Мод только для клиента.
+ * Мод только для клиента (на сервере ничего не делает).
  * {@link ColonyEmiPlugin} — EMI находит его сам по @EmiEntrypoint и узнаёт от него предмет под курсором.
  * {@link ColonyEmiKeys} — клавиши R/U в окнах BlockUI (EMI сам слушает их только в окнах с инвентарём).
  */
-@Mod(value = ColonyEmi.MOD_ID, dist = Dist.CLIENT)
+@Mod(ColonyEmi.MOD_ID)
 public class ColonyEmi
 {
     public static final String MOD_ID = "colonyemi";
     public static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
-    public ColonyEmi(final ModContainer modContainer)
+    public ColonyEmi()
     {
-        // Настройки (клиентские) и экран для них в списке модов
-        modContainer.registerConfig(ModConfig.Type.CLIENT, ColonyEmiConfig.SPEC);
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        if (FMLEnvironment.dist != Dist.CLIENT)
+        {
+            return;
+        }
+
+        // Настройки (клиентские): config/colonyemi-client.toml. Экрана настроек в Forge 1.20.1 из коробки нет
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ColonyEmiConfig.SPEC);
 
         // Обработчики вызываются лямбдами, а не ссылками на методы (ColonyEmiKeys::onKeyPressed):
         // так их классы загружаются только при первом событии, внутри защиты guarded, а не здесь,
         // при загрузке мода, где ошибка остановила бы запуск игры
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class,
+        listen(ScreenEvent.KeyPressed.Pre.class,
             guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class,
+        listen(ScreenEvent.Opening.class,
             guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+        listen(ScreenEvent.Init.Post.class,
             guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+        listen(ScreenEvent.Init.Post.class,
             guarded("requests button in recipe windows", e -> RequestsButton.onScreenInit(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+        listen(ScreenEvent.MouseButtonPressed.Pre.class,
             guarded("teaching in recipe windows", e -> RequestsButton.onMouseClicked(e)));
         if (DomumCutterRecipe.isLoaded())
         {
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+            listen(ScreenEvent.Init.Post.class,
                 guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+            listen(ScreenEvent.Init.Post.class,
                 guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+            listen(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
-                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
-        }
+            listen(ScreenEvent.MouseButtonPressed.Pre.class,
+                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));        }
+    }
+
+    private static <T extends Event> void listen(final Class<T> type, final Consumer<T> handler)
+    {
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, type, handler);
     }
 
     /**

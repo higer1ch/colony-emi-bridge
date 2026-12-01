@@ -20,7 +20,7 @@ import dev.emi.emi.bom.BoM;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -42,9 +42,9 @@ public final class BuilderExport
     private static final String BUTTON_ID = "colonyemi_export";
     /** Мини-кнопка MineColonies с иконкой книги рецептов; при наведении — светлее. */
     private static final ResourceLocation BUTTON_TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_emi.png");
+        new ResourceLocation(ColonyEmi.MOD_ID, "textures/gui/button_emi.png");
     private static final ResourceLocation BUTTON_TEXTURE_HIGHLIGHT =
-        ResourceLocation.fromNamespaceAndPath(ColonyEmi.MOD_ID, "textures/gui/button_emi_highlight.png");
+        new ResourceLocation(ColonyEmi.MOD_ID, "textures/gui/button_emi_highlight.png");
 
     private BuilderExport() {}
 
@@ -89,8 +89,8 @@ public final class BuilderExport
         final HintButtons.Blockui button = new HintButtons.Blockui(() -> materials.get().isEmpty(),
             Component.translatable(tooltip), Component.translatable(emptyTooltip));
         button.setID(BUTTON_ID);
-        button.setImage(BUTTON_TEXTURE);
-        button.setImageHighlight(BUTTON_TEXTURE_HIGHLIGHT);
+        button.setImage(BUTTON_TEXTURE, false);
+        button.setImageHighlight(BUTTON_TEXTURE_HIGHLIGHT, false);
         button.setSize(14, 15);
         button.setPosition(x, y);
         button.setHandler(b -> {
@@ -294,7 +294,7 @@ public final class BuilderExport
     {
         for (final ItemStack key : keys)
         {
-            if (ItemStack.isSameItemSameComponents(key, stack))
+            if (ItemStack.isSameItemSameTags(key, stack))
             {
                 return key;
             }

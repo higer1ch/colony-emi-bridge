@@ -71,7 +71,7 @@ public class ColonyEmiPlugin implements EmiPlugin
         {
             if (DomumCutterRecipe.isDomumBlock(new ItemStack(item)))
             {
-                registry.setDefaultComparison(item, Comparison.compareComponents());
+                registry.setDefaultComparison(item, Comparison.compareNbt());
             }
         }
     }

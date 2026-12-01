@@ -9,54 +9,56 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://github.com/higer1ch/colony-emi-bridge"
 authors="higer1ch"
+# Client-only: servers don't need it, and joining a server without it is fine
+displayTest="IGNORE_ALL_VERSION"
 description='''
 Connects EMI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures, and the cutter gets a "+" fill button and a "Colony needs" panel. An EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree. In a crafter's recipe teaching windows, "Needed by builders" lists what to teach before the builder has to wait, and "+" in EMI fills the teaching grid without items.
 '''
 
-# Lower bounds are the versions this mod was actually tested with, written exactly as those mods
-# report themselves (e.g. "1.0.236-snapshot" sorts below "1.0.236", so a rounded bound could reject it).
+# Lower bounds are the versions this mod was built against, written as those mods report themselves
+# in their jar manifest (checked when the 1.20.1 port is tested in game).
 # No upper bounds: newer versions usually work, but the mod relies on some MineColonies GUI internals
 # and EMI's internal recipe tree, see README "How it works".
 
 [[dependencies.${mod_id}]]
-    modId="neoforge"
-    type="required"
-    versionRange="[21.1.265,)"
+    modId="forge"
+    mandatory=true
+    versionRange="[47.2,)"
     ordering="NONE"
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    type="required"
+    mandatory=true
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
     modId="minecolonies"
-    type="required"
-    versionRange="[1.1.1349-1.21.1-snapshot,)"
+    mandatory=true
+    versionRange="[1.20.1-1.1.1323-snapshot,)"
     ordering="AFTER"
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
     modId="blockui"
-    type="required"
-    versionRange="[1.0.211-1.21.1-snapshot,)"
+    mandatory=true
+    versionRange="[1.20.1-1.0.194-snapshot,)"
     ordering="AFTER"
     side="CLIENT"
 
 # The Architect's Cutter features use Domum Ornamentum classes directly
 [[dependencies.${mod_id}]]
     modId="domum_ornamentum"
-    type="required"
-    versionRange="[1.0.236-snapshot,)"
+    mandatory=true
+    versionRange="[1.20.1-1.0.304-snapshot,)"
     ordering="AFTER"
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
     modId="emi"
-    type="required"
-    versionRange="[1.1.24+1.21.1+neoforge,)"
+    mandatory=true
+    versionRange="[1.1.24+1.20.1+forge,)"
     ordering="AFTER"
     side="CLIENT"
