@@ -21,8 +21,8 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 ### Teaching crafters (since 0.3.0)
 
 - **"Needed by builders" (calendar button).** In a crafter's recipe teaching windows (crafting grid, furnace, and the stonemason's Domum Ornamentum window) the calendar button lists what your builders still need that this crafter could learn, but nobody in the colony knows yet — with the amount and the builders' names (plus items from the last list you opened with an EMI button, marked "From the clipboard list"). Teach it before the builder gets there and stops to wait. For Domum Ornamentum, **Select** fills the inputs; for crafting and smelting, **Select** opens the recipe in EMI.
-- **Open requests without JEI.** MineColonies' "open requests" button in the teaching windows only shows up with JEI. The mod adds it when JEI is missing: the same list (only items this crafter can learn), with recipes opened in EMI.
-- **"+" teaches the recipe.** In a teaching window, **+** on an EMI crafting or smelting recipe fills the teaching grid. No items needed: the grid only holds samples, nothing is taken from your inventory.
+- **Open requests without JEI.** MineColonies' "open requests" button in the teaching windows only shows up with JEI. The mod adds it when JEI is missing: the same list, with recipes opened in EMI. Since 0.3.1 it hides items this crafter already has a recipe for.
+- **"+" teaches the recipe.** In a teaching window, **+** on an EMI crafting or smelting recipe fills the teaching grid. Nothing is taken from your inventory: the grid only holds samples. In survival you need the items in your inventory (since 0.3.1); in creative, or with the `teachWithoutItems` option (Mods → Colony EMI Bridge → Config), it works without them.
 - Buttons with nothing to show say so in their tooltip ("No requests") instead of doing nothing.
 
 ## Installation
