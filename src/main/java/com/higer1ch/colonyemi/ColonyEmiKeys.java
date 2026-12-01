@@ -183,7 +183,7 @@ public final class ColonyEmiKeys
         {
             return (bind == Bind.RECIPES ? EmiConfig.viewRecipes : EmiConfig.viewUses).matchesKey(key, scan);
         }
-        catch (final Throwable e)
+        catch (final Exception | LinkageError e)
         {
             return key == (bind == Bind.RECIPES ? GLFW.GLFW_KEY_R : GLFW.GLFW_KEY_U);
         }

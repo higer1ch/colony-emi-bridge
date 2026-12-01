@@ -15,15 +15,15 @@ description='''
 Connects EMI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures, and the cutter gets a "+" fill button and a "Colony needs" panel. An EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree. In a crafter's recipe teaching windows, "Needed by builders" lists what to teach before the builder has to wait, and "+" in EMI fills the teaching grid without items.
 '''
 
-# Lower bounds are the versions this mod was built against, written as those mods report themselves
-# in their jar manifest (checked when the 1.20.1 port is tested in game).
+# Lower bounds are the versions this mod was built and tested with, written exactly as those mods
+# report themselves (e.g. "1.20.1-1.0.194-snapshot" sorts below "1.20.1-1.0.194", so a rounded bound could reject it).
 # No upper bounds: newer versions usually work, but the mod relies on some MineColonies GUI internals
 # and EMI's internal recipe tree, see README "How it works".
 
 [[dependencies.${mod_id}]]
     modId="forge"
     mandatory=true
-    versionRange="[47.2,)"
+    versionRange="[47.4,)"
     ordering="NONE"
     side="CLIENT"
 

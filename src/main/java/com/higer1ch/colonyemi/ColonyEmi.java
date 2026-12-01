@@ -55,7 +55,8 @@ public class ColonyEmi
             listen(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
             listen(ScreenEvent.MouseButtonPressed.Pre.class,
-                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));        }
+                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
+        }
     }
 
     private static <T extends Event> void listen(final Class<T> type, final Consumer<T> handler)

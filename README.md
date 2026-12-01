@@ -1,6 +1,8 @@
 # Colony EMI Bridge
 
-A client-side addon that connects [EMI](https://modrinth.com/mod/emi) to [MineColonies](https://github.com/ldtteam/minecolonies) windows (NeoForge, Minecraft 1.21.1).
+A client-side addon that connects [EMI](https://modrinth.com/mod/emi) to [MineColonies](https://github.com/ldtteam/minecolonies) windows.
+
+> **This is the Minecraft 1.20.1 / Forge version** (branch `1.20.1`, files named `…+1.20.1`). The version for Minecraft 1.21.1 / NeoForge is on the `main` branch.
 
 MineColonies windows (clipboard, request lists, hut windows) are not normal inventory screens, so EMI can't see the items in them. This mod fixes that and adds a few shortcuts for planning what your colony needs.
 
@@ -22,13 +24,13 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 
 - **"Needed by builders" (calendar button).** In a crafter's recipe teaching windows (crafting grid, furnace, and the stonemason's Domum Ornamentum window) the calendar button lists what your builders still need that this crafter could learn, but nobody in the colony knows yet — with the amount and the builders' names (plus items from the last list you opened with an EMI button, marked "From the clipboard list"). Teach it before the builder gets there and stops to wait. For Domum Ornamentum, **Select** fills the inputs; for crafting and smelting, **Select** opens the recipe in EMI.
 - **Open requests without JEI.** MineColonies' "open requests" button in the teaching windows only shows up with JEI. The mod adds it when JEI is missing: the same list, with recipes opened in EMI. Since 0.3.1 it hides items this crafter already has a recipe for.
-- **"+" teaches the recipe.** In a teaching window, **+** on an EMI crafting or smelting recipe fills the teaching grid. Nothing is taken from your inventory: the grid only holds samples. In survival you need the items in your inventory (since 0.3.1); in creative, or with the `teachWithoutItems` option (Mods → Colony EMI Bridge → Config), it works without them.
+- **"+" teaches the recipe.** In a teaching window, **+** on an EMI crafting or smelting recipe fills the teaching grid. Nothing is taken from your inventory: the grid only holds samples. In survival you need the items in your inventory (since 0.3.1); in creative, or with the `teachWithoutItems` option (in `config/colonyemi-client.toml`; Forge 1.20.1 has no in-game config screen), it works without them.
 - Buttons with nothing to show say so in their tooltip ("No requests") instead of doing nothing.
 
 ## Installation
 
-1. Install NeoForge for Minecraft 1.21.1.
-2. Install **MineColonies** (tested with 1.1.1349 for 1.21.1) and **EMI** (tested with 1.1.24). MineColonies also needs **BlockUI** and **Domum Ornamentum**, which this mod uses too (tested with BlockUI 1.0.211 and Domum Ornamentum 1.0.236); they are usually installed together with MineColonies.
+1. Install Forge 47.4 or newer for Minecraft 1.20.1.
+2. Install **MineColonies** (tested with 1.20.1-1.1.1323) and **EMI** (tested with 1.1.24+1.20.1). MineColonies also needs **BlockUI** and **Domum Ornamentum**, which this mod uses too (tested with BlockUI 1.20.1-1.0.194 and Domum Ornamentum 1.20.1-1.0.304); they are usually installed together with MineColonies.
 3. Put the Colony EMI Bridge jar into the `mods` folder. **Client only**, not needed on the server.
 
 Replaces "Minecolonies EMI Integration"; don't use both at once.
@@ -45,7 +47,7 @@ Replaces "Minecolonies EMI Integration"; don't use both at once.
 
 ## Building from source
 
-Requires JDK 21.
+Requires JDK 17 or newer (the build uses a Java 17 toolchain).
 
 ```
 ./gradlew build

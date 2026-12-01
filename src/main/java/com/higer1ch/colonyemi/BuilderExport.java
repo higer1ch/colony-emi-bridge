@@ -136,7 +136,7 @@ public final class BuilderExport
             EmiApi.displayRecipe(recipe);
             EmiApi.viewRecipeTree();
         }
-        catch (final Throwable e)
+        catch (final Exception | LinkageError e)
         {
             // Внутренний API дерева EMI поменялся — хотя бы показываем список
             ColonyEmi.LOGGER.warn("EMI recipe tree failed, showing the list instead", e);
@@ -169,7 +169,7 @@ public final class BuilderExport
             setGoal(lastGoal, lastMaterials);
             return true;
         }
-        catch (final Throwable e)
+        catch (final Exception | LinkageError e)
         {
             ColonyEmi.LOGGER.warn("Could not restore the EMI recipe tree", e);
             return false;

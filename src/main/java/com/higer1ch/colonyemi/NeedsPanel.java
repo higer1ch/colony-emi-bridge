@@ -77,8 +77,33 @@ public final class NeedsPanel extends AbstractWidget
         return Math.max(0, rows - visibleRows());
     }
 
+    /** Панель сломалась (обновление DO или MineColonies поменяло их классы) — больше не рисуем и не трогаем. */
+    private boolean broken;
+
+    /**
+     * Отрисовка зовётся из обычного кода игры каждый кадр, защита guarded её не покрывает. Внутри — классы
+     * DO и MineColonies: если обновление их поменяет, панель прячется с ошибкой в логе, а игра не падает.
+     */
     @Override
     protected void renderWidget(final GuiGraphics g, final int mouseX, final int mouseY, final float partialTick)
+    {
+        if (broken)
+        {
+            return;
+        }
+        try
+        {
+            draw(g, mouseX, mouseY);
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            broken = true;
+            visible = false;
+            ColonyEmi.LOGGER.error("Colony EMI Bridge: the \"Colony needs\" panel turned off, probably Domum Ornamentum or MineColonies changed. Please report it.", e);
+        }
+    }
+
+    private void draw(final GuiGraphics g, final int mouseX, final int mouseY)
     {
         // Список строителей меняется — обновляем раз в секунду
         if (System.currentTimeMillis() - refreshedAt > 1000)
@@ -167,12 +192,20 @@ public final class NeedsPanel extends AbstractWidget
         {
             return true; // клик по самой панели — не отдаём его окну под ней
         }
-        final DomumCutterRecipe recipe = DomumCutterRecipe.forStack(needs.get(index).stack());
-        if (recipe != null)
+        // Клик тоже приходит из обычного кода игры: ошибка внутри — в лог, а не краш
+        try
         {
-            playDownSound(Minecraft.getInstance().getSoundManager());
-            final ArchitectsCutterContainer menu = screen.getMenu();
-            CutterFillHandler.fill(menu, recipe, Screen.hasShiftDown());
+            final DomumCutterRecipe recipe = DomumCutterRecipe.forStack(needs.get(index).stack());
+            if (recipe != null)
+            {
+                playDownSound(Minecraft.getInstance().getSoundManager());
+                final ArchitectsCutterContainer menu = screen.getMenu();
+                CutterFillHandler.fill(menu, recipe, Screen.hasShiftDown());
+            }
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.warn("Could not fill the Architect's Cutter from the \"Colony needs\" panel", e);
         }
         return true;
     }

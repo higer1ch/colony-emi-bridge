@@ -59,6 +59,9 @@ dependencies {
     modRuntimeOnly "dev.emi:emi-forge:${emi_version}"
     modRuntimeOnly "com.ldtteam:blockui:${blockui_version}"
     modRuntimeOnly "com.ldtteam:domum_ornamentum:${domum_version}:universal"
+    // MineColonies 1.20.1 требует Structurize (а тот — Multipiston), а Maven-описание их не подтягивает
+    modRuntimeOnly "com.ldtteam:structurize:${structurize_version}"
+    modRuntimeOnly "com.ldtteam:multipiston:${multipiston_version}"
 }
 
 // GPL: текст лицензии — внутрь jar (имя берём заранее: внутри rename{} нельзя трогать project из-за кэша конфигурации)
