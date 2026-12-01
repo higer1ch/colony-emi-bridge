@@ -94,11 +94,11 @@ public final class DoNeedsButton
 
     // ---------------------------------------------------------------- выученное в этом сеансе
 
-    /**
-     * Наборы материалов, которым игрок только что научил ремесленника (кнопка «Учить»). Рецепты с сервера
-     * приходят в окно не сразу — без этого выученный блок висел бы в списке до переоткрытия окна.
-     */
-    private static final Set<List<String>> TAUGHT = new HashSet<>();
+    /** Ключ «выучено только что» (Taught): этот ремесленник и набор материалов. */
+    private static String taughtKey(final DOCraftingModuleView module, final List<String> materials)
+    {
+        return "do|" + module.getProducer().key + "|" + String.join(",", materials);
+    }
 
     /** Клик мышью в окне каменщика: если по «Учить» — запоминаем материалы во входах. */
     public static void onMouseClicked(final ScreenEvent.MouseButtonPressed.Pre event)
@@ -114,7 +114,7 @@ public final class DoNeedsButton
         }
         final IBuildingModuleView view = BuilderExport.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
         // Мест под рецепты нет — MineColonies не выучит, и прятать блок нельзя
-        if (view instanceof DOCraftingModuleView module && module.getRecipes().size() >= module.getMaxRecipes())
+        if (!(view instanceof DOCraftingModuleView module) || module.getRecipes().size() >= module.getMaxRecipes())
         {
             return;
         }
@@ -129,7 +129,7 @@ public final class DoNeedsButton
         }
         if (!inputs.isEmpty())
         {
-            TAUGHT.add(materials(inputs));
+            Taught.add(taughtKey(module, materials(inputs)));
         }
     }
 
@@ -180,7 +180,7 @@ public final class DoNeedsButton
             final ItemStack stack = need.stack();
             if (canMake(module, stack)
                 && known.stream().noneMatch(r -> ItemStack.isSameItemSameComponents(r.getPrimaryOutput(), stack))
-                && !TAUGHT.contains(materials(MaterialTextureData.readFromItemStack(stack).getTexturedComponents().values())))
+                && !Taught.contains(taughtKey(module, materials(MaterialTextureData.readFromItemStack(stack).getTexturedComponents().values()))))
             {
                 result.add(need);
             }

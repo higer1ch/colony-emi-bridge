@@ -35,6 +35,23 @@ public final class TeachingFillHandler
         return new EmiPlayerInventory(List.of());
     }
 
+    /**
+     * «+» вызывается изнутри EMI, защита guarded его не покрывает. Сообщение и контейнеры — внутренние классы
+     * MineColonies: если обновление их поменяет, «+» просто не сработает, а игра не упадёт.
+     */
+    private static boolean safely(final java.util.function.BooleanSupplier action)
+    {
+        try
+        {
+            return action.getAsBoolean();
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.warn("Could not fill the teaching grid", e);
+            return false;
+        }
+    }
+
     private static ItemStack first(final EmiIngredient ingredient)
     {
         final List<EmiStack> stacks = ingredient.getEmiStacks();
@@ -65,6 +82,11 @@ public final class TeachingFillHandler
 
         @Override
         public boolean craft(final EmiRecipe recipe, final EmiCraftContext<ContainerCrafting> context)
+        {
+            return safely(() -> fill(recipe, context));
+        }
+
+        private static boolean fill(final EmiRecipe recipe, final EmiCraftContext<ContainerCrafting> context)
         {
             final ContainerCrafting menu = context.getScreenHandler();
             final Map<Integer, ItemStack> grid = grid(recipe, menu.isComplete());
@@ -106,7 +128,13 @@ public final class TeachingFillHandler
                 grid.put(slot, ItemStack.EMPTY);
             }
             final boolean shapeless = recipe instanceof EmiCraftingRecipe crafting && crafting.shapeless;
-            if (shapeless || inputs.size() != 9)
+            if (!shapeless && inputs.size() != 9)
+            {
+                // Формовый рецепт, который EMI не дополнил до сетки 3×3 (бывает у модовых): форму не угадать —
+                // лучше неактивный «+», чем выученный не тот рецепт
+                return null;
+            }
+            if (shapeless)
             {
                 // Бесформенный рецепт: ингредиенты подряд в свободные клетки
                 int next = 0;
@@ -199,6 +227,11 @@ public final class TeachingFillHandler
 
         @Override
         public boolean craft(final EmiRecipe recipe, final EmiCraftContext<ContainerCraftingFurnace> context)
+        {
+            return safely(() -> fill(recipe, context));
+        }
+
+        private static boolean fill(final EmiRecipe recipe, final EmiCraftContext<ContainerCraftingFurnace> context)
         {
             // Как PrivateSmeltingTeachingTransferHandler: важен только первый вход
             final ItemStack input = input(recipe);

@@ -20,7 +20,7 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 
 ### Teaching crafters (since 0.3.0)
 
-- **"Needed by builders" (calendar button).** In a crafter's recipe teaching windows (crafting grid, furnace, and the stonemason's Domum Ornamentum window) the calendar button lists what your builders still need that this crafter could learn, but nobody in the colony knows yet — with the amount and the builders' names. Teach it before the builder gets there and stops to wait. For Domum Ornamentum, **Select** fills the inputs; for crafting and smelting, **Select** opens the recipe in EMI.
+- **"Needed by builders" (calendar button).** In a crafter's recipe teaching windows (crafting grid, furnace, and the stonemason's Domum Ornamentum window) the calendar button lists what your builders still need that this crafter could learn, but nobody in the colony knows yet — with the amount and the builders' names (plus items from the last list you opened with an EMI button, marked "From the clipboard list"). Teach it before the builder gets there and stops to wait. For Domum Ornamentum, **Select** fills the inputs; for crafting and smelting, **Select** opens the recipe in EMI.
 - **Open requests without JEI.** MineColonies' "open requests" button in the teaching windows only shows up with JEI. The mod adds it when JEI is missing: the same list (only items this crafter can learn), with recipes opened in EMI.
 - **"+" teaches the recipe.** In a teaching window, **+** on an EMI crafting or smelting recipe fills the teaching grid. No items needed: the grid only holds samples, nothing is taken from your inventory.
 - Buttons with nothing to show say so in their tooltip ("No requests") instead of doing nothing.
@@ -41,7 +41,7 @@ Replaces "Minecolonies EMI Integration"; don't use both at once.
 - The recipe tree is opened through EMI's internal API. If that changes, the button falls back to showing the list as a single EMI recipe.
 - The cutter is filled with ordinary player clicks (and the cutter's own buttons), so nothing is needed on the server. In inventory screens, including the cutter itself, EMI takes the R key before the mod does, which is why the cutter has its own panel and button.
 - Clicks in the EMI recipe tree are read through EMI's internal tree screen; if that changes, the tree simply behaves as in plain EMI.
-- Teaching windows: what a crafter can learn is worked out the same way as MineColonies' own JEI integration does it; **+** sends MineColonies' own "transfer recipe to teaching grid" message, so the server needs nothing but MineColonies. The stonemason's window is filled through a few private fields of the MineColonies window (reflection).
+- Teaching windows: what a crafter can learn is worked out the same way as MineColonies' own JEI integration does it; **+** sends MineColonies' own "transfer recipe to teaching grid" message, so the server needs nothing but MineColonies. This relies on more MineColonies internals than the rest of the mod: its teaching windows and "open requests" window, its recipe analyzer, the teaching message, and (through reflection) a few private fields of the stonemason's window. An update may break these features; a failing button or **+** writes an error to the log instead of crashing the game.
 
 ## Building from source
 

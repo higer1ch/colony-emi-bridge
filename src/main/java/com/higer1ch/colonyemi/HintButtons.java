@@ -23,6 +23,18 @@ public final class HintButtons
 
     private HintButtons() {}
 
+    private static boolean logged;
+
+    /** Проверка «пусто ли» упала — кнопка считается непустой; в лог один раз, чтобы не спамить каждые полсекунды. */
+    private static void logOnce(final Throwable e)
+    {
+        if (!logged)
+        {
+            logged = true;
+            ColonyEmi.LOGGER.debug("Could not check whether a Colony EMI Bridge button has anything to show", e);
+        }
+    }
+
     /** Кнопка-картинка BlockUI (окна MineColonies). */
     public static final class Blockui extends ButtonImage
     {
@@ -78,6 +90,7 @@ public final class HintButtons
             }
             catch (final RuntimeException | LinkageError e)
             {
+                logOnce(e);
                 wasEmpty = false;
             }
             if (tooltip != null)
@@ -113,9 +126,19 @@ public final class HintButtons
         public void onPress()
         {
             refresh(true);
-            if (!wasEmpty)
+            if (wasEmpty)
+            {
+                return;
+            }
+            // Клик приходит из ванильного mouseClicked, защита guarded его не покрывает. Внутри — внутренние классы
+            // MineColonies: если обновление их поменяет, выключится кнопка, а не игра
+            try
             {
                 onPressAction.run();
+            }
+            catch (final RuntimeException | LinkageError e)
+            {
+                ColonyEmi.LOGGER.warn("A Colony EMI Bridge button failed", e);
             }
         }
 
@@ -153,6 +176,7 @@ public final class HintButtons
             }
             catch (final RuntimeException | LinkageError e)
             {
+                logOnce(e);
                 wasEmpty = false;
             }
             // Подсказку меняем только когда состояние сменилось: иначе она сбрасывается и мигает

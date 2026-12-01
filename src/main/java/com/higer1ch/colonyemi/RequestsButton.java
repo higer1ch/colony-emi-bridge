@@ -13,6 +13,7 @@ import com.minecolonies.core.colony.crafting.RecipeAnalyzer;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import java.util.ArrayList;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -133,8 +134,11 @@ public final class RequestsButton
 
     // ---------------------------------------------------------------- «Понадобится строителям»
 
-    /** Предметы, которым игрок только что научил (кнопка «Готово»): рецепты с сервера приходят в окно не сразу. */
-    private static final Set<Item> TAUGHT = new HashSet<>();
+    /** Ключ «выучено только что» (Taught): этот ремесленник, это окно, этот предмет. */
+    private static String taughtKey(final CraftingModuleView module, final boolean furnace, final Item item)
+    {
+        return module.getProducer().key + (furnace ? "|furnace|" : "|crafting|") + BuiltInRegistries.ITEM.getKey(item);
+    }
 
     private static void openNeeds(final AbstractContainerScreen<?> screen, final CraftingModuleView module, final boolean furnace)
     {
@@ -175,7 +179,7 @@ public final class RequestsButton
         for (final ColonyNeeds.Need need : ColonyNeeds.otherNeeds())
         {
             final Item item = need.stack().getItem();
-            if (teachable.contains(item) && !known.contains(item) && !TAUGHT.contains(item))
+            if (teachable.contains(item) && !known.contains(item) && !Taught.contains(taughtKey(module, furnace, item)))
             {
                 needs.add(need);
             }
@@ -189,11 +193,13 @@ public final class RequestsButton
         final ItemStack result;
         final AbstractBuildingView building;
         final int moduleId;
+        final boolean furnace;
         if (event.getScreen() instanceof WindowCrafting window)
         {
             result = window.getMenu().craftResult.getItem(0);
             building = window.getBuildingView();
             moduleId = window.getMenu().getModuleId();
+            furnace = false;
         }
         else if (event.getScreen() instanceof WindowFurnaceCrafting window)
         {
@@ -201,6 +207,7 @@ public final class RequestsButton
             result = window.getMenu().getSlot(1).getItem();
             building = window.getBuildingView();
             moduleId = window.getMenu().getModuleId();
+            furnace = true;
         }
         else
         {
@@ -215,11 +222,11 @@ public final class RequestsButton
             return;
         }
         // Мест под рецепты нет — MineColonies не выучит, и прятать предмет нельзя
-        if (building.getModuleView(moduleId) instanceof CraftingModuleView module && module.getRecipes().size() >= module.getMaxRecipes())
+        if (!(building.getModuleView(moduleId) instanceof CraftingModuleView module) || module.getRecipes().size() >= module.getMaxRecipes())
         {
             return;
         }
-        TAUGHT.add(result.getItem());
+        Taught.add(taughtKey(module, furnace, result.getItem()));
     }
 
     private static void openRequests(final AbstractContainerScreen<?> screen, final CraftingModuleView module, final boolean furnace)
