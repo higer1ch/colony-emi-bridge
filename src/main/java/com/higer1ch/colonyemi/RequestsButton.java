@@ -89,7 +89,7 @@ public final class RequestsButton
         if (!ModList.get().isLoaded("jei"))
         {
             event.addListener(new HintButtons.Vanilla(left, top, width, height, WindowConstants.CRAFTING_LIST,
-                () -> requests(module, teachable(module, furnace), new HashMap<>()).isEmpty(),
+                () -> requests(module, learnable(module, furnace), new HashMap<>()).isEmpty(),
                 Component.translatable("colonyemi.requests.tooltip"), none,
                 () -> openRequests(screen, module, furnace)));
         }
@@ -232,7 +232,7 @@ public final class RequestsButton
     private static void openRequests(final AbstractContainerScreen<?> screen, final CraftingModuleView module, final boolean furnace)
     {
         // null — не удалось узнать, что умеет ремесленник: тогда показываем всё, как MineColonies
-        final Set<Item> teachable = teachable(module, furnace);
+        final Set<Item> teachable = learnable(module, furnace);
         // Какие предметы просит каждый запрос — запоминаем, пока список фильтрует запросы
         final Map<IRequest<?>, List<ItemStack>> items = new HashMap<>();
         new WindowSelectRequest(module,
@@ -246,6 +246,24 @@ public final class RequestsButton
                     EmiApi.displayRecipes(EmiIngredient.of(stacks.stream().map(EmiStack::of).toList()));
                 }
             }).open();
+    }
+
+    /**
+     * Что этому ремесленнику ещё есть смысл учить: может выучить в этом окне, но рецепта пока нет.
+     * Без вычитания в «Открытых запросах» были и уже выученные предметы (отзыв 01.12: доски у плотника) —
+     * такой запрос висит по другой причине (нет ингредиентов, занят), и учить тут нечего.
+     * null — посчитать не вышло (тогда список, как у MineColonies, без отбора).
+     */
+    private static Set<Item> learnable(final CraftingModuleView module, final boolean furnace)
+    {
+        final Set<Item> teachable = teachable(module, furnace);
+        if (teachable == null)
+        {
+            return null;
+        }
+        final Set<Item> result = new HashSet<>(teachable);
+        module.getRecipes().forEach(r -> result.remove(r.getPrimaryOutput().getItem()));
+        return result;
     }
 
     /**

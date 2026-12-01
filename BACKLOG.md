@@ -17,6 +17,9 @@ Things planned or postponed. Nothing here is urgent. Released: v0.3.0.
 - [x] A recipe taught a moment ago disappears from "Needed by builders" at once.
 - [x] Our vanilla buttons light up only under the mouse (no stuck blue after a click).
 
+## For 0.3.1
+- [x] (01.12, from playing) "Open requests" in a teaching window listed items this crafter already has a recipe for (e.g. planks at the carpenter) — now only what it could still learn. Not committed yet, not tested in-game.
+
 ## Process
 - [x] GitHub Action `release.yml`: a `v*` tag uploads the jar to CurseForge and creates a GitHub release (needs `changelog/<version>.md`).
 
