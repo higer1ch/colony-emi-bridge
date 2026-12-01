@@ -73,15 +73,27 @@ public final class CutterFillHandler implements EmiRecipeHandler<ArchitectsCutte
         return player != null && player.getAbilities().instabuild;
     }
 
+    /**
+     * «+» вызывается изнутри EMI, защита guarded его не покрывает. Внутри — классы резака DO: если обновление
+     * их поменяет, «+» просто не сработает (ошибка в логе), а игра не упадёт.
+     */
     @Override
     public boolean craft(final EmiRecipe emiRecipe, final EmiCraftContext<ArchitectsCutterContainer> context)
     {
-        if (!(emiRecipe instanceof DomumCutterRecipe recipe) || !fill(context.getScreenHandler(), recipe, context.getAmount() > 1))
+        try
         {
+            if (!(emiRecipe instanceof DomumCutterRecipe recipe) || !fill(context.getScreenHandler(), recipe, context.getAmount() > 1))
+            {
+                return false;
+            }
+            Minecraft.getInstance().setScreen(context.getScreen());
+            return true;
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.warn("Could not fill the Architect's Cutter", e);
             return false;
         }
-        Minecraft.getInstance().setScreen(context.getScreen());
-        return true;
     }
 
     /**

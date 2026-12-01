@@ -71,7 +71,7 @@ public final class TreeClicks
             EmiApi.displayRecipe(recipe);
             return true;
         }
-        catch (final Throwable e)
+        catch (final Exception | LinkageError e)
         {
             ColonyEmi.LOGGER.debug("EMI tree click not handled", e);
             return false;
