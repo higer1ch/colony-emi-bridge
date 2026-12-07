@@ -6,18 +6,23 @@ import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.core.colony.buildings.moduleviews.BuildingResourcesModuleView;
 import com.minecolonies.core.colony.buildings.utils.BuildingBuilderResource;
-import dev.emi.emi.api.stack.EmiIngredient;
-import dev.emi.emi.api.stack.EmiStack;
+import com.minecolonies.api.colony.requestsystem.manager.IRequestManager;
+import com.minecolonies.api.colony.requestsystem.request.IRequest;
+import com.minecolonies.api.colony.requestsystem.requestable.IDeliverable;
+import com.minecolonies.api.colony.requestsystem.requestable.MinimumStack;
+import com.minecolonies.api.colony.requestsystem.token.IToken;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Какие блоки Domum Ornamentum (из тех, что делаются в резаке) сейчас нужны колонии: чего не хватает строителям (данные строителей
- * MineColonies сама присылает клиенту вместе со зданиями) плюс блоки DO из последнего списка, открытого
- * кнопкой «EMI» в планшете или у строителя (запросы колонии на клиенте без окна планшета не достать).
+ * MineColonies сама присылает клиенту вместе со зданиями) плюс открытые запросы колонии, как в планшете
+ * (их MineColonies тоже присылает клиенту вместе с колонией).
  */
 public final class ColonyNeeds
 {
@@ -48,9 +53,10 @@ public final class ColonyNeeds
         {
             return needs;
         }
+        IColonyView colony = null;
         try
         {
-            final IColonyView colony = IColonyManager.getInstance().getClosestColonyView(mc.level, mc.player.blockPosition());
+            colony = IColonyManager.getInstance().getClosestColonyView(mc.level, mc.player.blockPosition());
             if (colony != null)
             {
                 for (final IBuildingView building : colony.getClientBuildingManager().getBuildings().values())
@@ -73,15 +79,91 @@ public final class ColonyNeeds
         {
             ColonyEmi.LOGGER.debug("Could not read colony needs", e);
         }
-        // Запросы из последнего открытого списка (планшет) — добавляем то, чего ещё нет
-        for (final EmiIngredient ingredient : BuilderExport.lastMaterials())
+        // Открытые запросы колонии (как в планшете) — добавляем то, чего ещё нет.
+        // Раньше здесь был снимок последнего списка, выгруженного книгой EMI, и отменённый запрос висел
+        // до перезахода (отзыв 07.12: доски, однажды выставленные топливом). Теперь читаем живые запросы.
+        if (colony != null)
         {
-            if (ingredient instanceof EmiStack stack && !contains(needs, stack.getItemStack()))
+            for (final ItemStack stack : openRequestStacks(colony))
             {
-                add(needs, stack.getItemStack(), (int) stack.getAmount(), null, domum);
+                if (!contains(needs, stack))
+                {
+                    add(needs, stack, stack.getCount(), null, domum);
+                }
             }
         }
         return needs;
+    }
+
+    /**
+     * Что сейчас просят открытые запросы колонии — те же, что планшет MineColonies показывает по умолчанию
+     * (WindowClipBoard.getOpenRequests без «!»): запросы, ждущие игрока, поднятые до корня; без минимального
+     * запаса и без заказов наперёд (async). Берём только запросы на один конкретный предмет — запросы
+     * «на выбор» (топливо из нескольких, инструменты) здесь не к месту. Одинаковые предметы складываем.
+     */
+    private static List<ItemStack> openRequestStacks(final IColonyView colony)
+    {
+        final List<ItemStack> result = new ArrayList<>();
+        try
+        {
+            final IRequestManager manager = colony.getRequestManager();
+            if (manager == null)
+            {
+                return result;
+            }
+            final Set<IToken<?>> async = new HashSet<>();
+            for (final ICitizenDataView citizen : colony.getCitizens().values())
+            {
+                if (citizen.getJobView() != null)
+                {
+                    async.addAll(citizen.getJobView().getAsyncRequests());
+                }
+            }
+            final Set<IToken<?>> tokens = new HashSet<>();
+            tokens.addAll(manager.getPlayerResolver().getAllAssignedRequests());
+            tokens.addAll(manager.getRetryingRequestResolver().getAllAssignedRequests());
+            final Set<IToken<?>> seen = new HashSet<>();
+            for (final IToken<?> token : tokens)
+            {
+                IRequest<?> request = manager.getRequestForToken(token);
+                while (request != null && request.hasParent())
+                {
+                    request = manager.getRequestForToken(request.getParent());
+                }
+                if (request == null || !seen.add(request.getId()) || async.contains(request.getId())
+                    || request.getRequest() instanceof MinimumStack)
+                {
+                    continue;
+                }
+                final List<ItemStack> options = request.getDisplayStacks().stream().filter(s -> !s.isEmpty()).toList();
+                if (options.size() != 1)
+                {
+                    continue;
+                }
+                final int count = request.getRequest() instanceof IDeliverable deliverable
+                    ? Math.max(1, deliverable.getCount())
+                    : Math.max(1, options.get(0).getCount());
+                merge(result, options.get(0), count);
+            }
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.debug("Could not read open requests", e);
+        }
+        return result;
+    }
+
+    private static void merge(final List<ItemStack> list, final ItemStack stack, final int count)
+    {
+        for (int i = 0; i < list.size(); i++)
+        {
+            if (ItemStack.isSameItemSameTags(list.get(i), stack))
+            {
+                list.set(i, list.get(i).copyWithCount(list.get(i).getCount() + count));
+                return;
+            }
+        }
+        list.add(stack.copyWithCount(count));
     }
 
     /** Имя строителя (колониста) или, если строителя нет, название хижины. */

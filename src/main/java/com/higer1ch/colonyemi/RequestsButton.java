@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import java.util.HashSet;
 import java.util.Set;
 import com.minecolonies.api.colony.requestsystem.requestable.IConcreteDeliverable;
+import com.minecolonies.api.colony.requestsystem.requestable.IDeliverable;
 import com.minecolonies.api.util.constant.WindowConstants;
 import com.minecolonies.core.client.gui.containers.WindowCrafting;
 import com.minecolonies.core.client.gui.containers.WindowFurnaceCrafting;
@@ -283,6 +284,27 @@ public final class RequestsButton
         {
             final List<ItemStack> requested = deliverable.getRequestedItems();
             if (teachable != null && requested.stream().noneMatch(s -> teachable.contains(s.getItem())))
+            {
+                return false;
+            }
+            items.put(request, requested);
+            return true;
+        }
+        // «Любой подходящий» запрос (инструмент или броня нужного уровня — Tool, и т. п.): конкретных предметов в нём
+        // нет. MineColonies такие отбрасывает, и у кузнеца список был всегда пуст (отзыв 07.12). Берём то, что
+        // ремесленник может выучить здесь и что подходит под запрос
+        if (teachable != null && request.getRequest() instanceof IDeliverable deliverable)
+        {
+            final List<ItemStack> requested = new ArrayList<>();
+            for (final Item item : teachable)
+            {
+                final ItemStack stack = new ItemStack(item);
+                if (deliverable.matches(stack))
+                {
+                    requested.add(stack);
+                }
+            }
+            if (requested.isEmpty())
             {
                 return false;
             }

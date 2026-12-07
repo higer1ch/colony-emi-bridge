@@ -94,10 +94,13 @@ public final class DoNeedsButton
 
     // ---------------------------------------------------------------- выученное в этом сеансе
 
-    /** Ключ «выучено только что» (Taught): этот ремесленник и набор материалов. */
-    private static String taughtKey(final DOCraftingModuleView module, final List<String> materials)
+    /**
+     * Ключ «выучено только что» (Taught): набор материалов. Без ремесленника: выученный у каменщика рецепт
+     * не нужно предлагать и плотнику — колония его уже умеет (все формы из этих материалов).
+     */
+    private static String taughtKey(final List<String> materials)
     {
-        return "do|" + module.getProducer().key + "|" + String.join(",", materials);
+        return "do|" + String.join(",", materials);
     }
 
     /** Клик мышью в окне каменщика: если по «Учить» — запоминаем материалы во входах. */
@@ -129,7 +132,7 @@ public final class DoNeedsButton
         }
         if (!inputs.isEmpty())
         {
-            Taught.add(taughtKey(module, materials(inputs)));
+            Taught.add(taughtKey(materials(inputs)));
         }
     }
 
@@ -179,13 +182,42 @@ public final class DoNeedsButton
         {
             final ItemStack stack = need.stack();
             if (canMake(module, stack)
-                && known.stream().noneMatch(r -> ItemStack.isSameItemSameTags(r.getPrimaryOutput(), stack))
-                && !Taught.contains(taughtKey(module, materials(DomumCutterRecipe.textures(stack).getTexturedComponents().values()))))
+                && known.stream().noneMatch(r -> produces(r, stack))
+                && !Taught.contains(taughtKey(materials(DomumCutterRecipe.textures(stack).getTexturedComponents().values()))))
             {
                 result.add(need);
             }
         }
         return result;
+    }
+
+    /**
+     * Делает ли рецепт этот блок. Рецепт DO в MineColonies — сразу все формы из этих материалов: основная
+     * (getPrimaryOutput) плюс остальные (getAlternateOutputs). Раньше сверяли только основную, и выученный у
+     * каменщика рецепт черепицы висел у плотника, если основной формой записалась панель (отзыв 07.12).
+     */
+    private static boolean produces(final IRecipeStorage recipe, final ItemStack stack)
+    {
+        if (sameBlock(recipe.getPrimaryOutput(), stack))
+        {
+            return true;
+        }
+        for (final ItemStack output : recipe.getAlternateOutputs())
+        {
+            if (sameBlock(output, stack))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Тот же блок DO: тот же предмет и те же материалы (остальные компоненты — у блока из схемы бывают лишние). */
+    private static boolean sameBlock(final ItemStack a, final ItemStack b)
+    {
+        return !a.isEmpty() && a.is(b.getItem())
+            && DomumCutterRecipe.textures(a).getTexturedComponents()
+                .equals(DomumCutterRecipe.textures(b).getTexturedComponents());
     }
 
     /** Как в MineColonies (DOCraftingWindow.matchingRequest): хотя бы один материал блока подходит этому ремесленнику. */
