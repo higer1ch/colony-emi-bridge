@@ -69,7 +69,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     public static boolean isLoaded()
     {
-        return net.minecraftforge.fml.ModList.get().isLoaded("domum_ornamentum");
+        return Domum.isLoaded();
     }
 
     public static EmiRecipeCategory category()
@@ -106,44 +106,13 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     public static boolean isDomumBlock(final ItemStack stack)
     {
-        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof IMateriallyTexturedBlock;
+        return Domum.isDomumBlock(stack);
     }
 
-    /**
-     * Делается ли этот блок в резаке: есть ли для него рецепт резака (ArchitectsCutterRecipe) среди рецептов
-     * мира — их же смотрит сам резак. Не все блоки DO с текстурами режутся в нём (например, полки).
-     */
     public static boolean isCutterCraftable(final ItemStack stack)
     {
-        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IMateriallyTexturedBlock))
-        {
-            return false;
-        }
-        final var level = Minecraft.getInstance().level;
-        if (level == null)
-        {
-            return true; // не в мире — не отсекаем
-        }
-        final var manager = level.getRecipeManager();
-        if (cutterBlocksFrom != manager)
-        {
-            // Рецепты меняются при входе в мир и /reload — пересчитываем для нового набора
-            final java.util.Set<Block> blocks = new java.util.HashSet<>();
-            for (final Recipe<?> holder : manager.getRecipes())
-            {
-                if (holder instanceof ArchitectsCutterRecipe recipe)
-                {
-                    blocks.add(BuiltInRegistries.BLOCK.get(recipe.getBlockName()));
-                }
-            }
-            cutterBlocks = blocks;
-            cutterBlocksFrom = manager;
-        }
-        return cutterBlocks.isEmpty() || cutterBlocks.contains(blockItem.getBlock());
+        return Domum.isCutterCraftable(stack);
     }
-
-    private static java.util.Set<Block> cutterBlocks = java.util.Set.of();
-    private static Object cutterBlocksFrom;
 
     /** Рецепт для предмета, или null, если это не блок DO (или он не делается в резаке). */
     public static DomumCutterRecipe forStack(final ItemStack stack)

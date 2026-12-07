@@ -186,12 +186,12 @@ public final class ColonyNeeds
         {
             return;
         }
-        final boolean isDomum = DomumCutterRecipe.isLoaded() && DomumCutterRecipe.isDomumBlock(stack);
+        final boolean isDomum = Domum.isLoaded() && Domum.isDomumBlock(stack);
         if (isDomum != domum)
         {
             return;
         }
-        if (domum && !DomumCutterRecipe.isCutterCraftable(stack))
+        if (domum && !Domum.isCutterCraftable(stack))
         {
             final String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (loggedSkipped.add(id))

@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 /**
  * Мод только для клиента (на сервере ничего не делает).
  * {@link ColonyEmiPlugin} — EMI находит его сам по @EmiEntrypoint и узнаёт от него предмет под курсором.
+ * {@link ColonyJeiPlugin} — то же для JEI (@JeiPlugin). Работает с тем, что стоит в сборке: EMI или JEI.
  * {@link ColonyEmiKeys} — клавиши R/U в окнах BlockUI (EMI сам слушает их только в окнах с инвентарём).
  */
 @Mod(ColonyEmi.MOD_ID)
@@ -36,26 +37,39 @@ public class ColonyEmi
         // Обработчики вызываются лямбдами, а не ссылками на методы (ColonyEmiKeys::onKeyPressed):
         // так их классы загружаются только при первом событии, внутри защиты guarded, а не здесь,
         // при загрузке мода, где ошибка остановила бы запуск игры
-        listen(ScreenEvent.KeyPressed.Pre.class,
-            guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
-        listen(ScreenEvent.Opening.class,
-            guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
-        listen(ScreenEvent.Init.Post.class,
-            guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
+        // Общее (EMI или JEI): календари «Понадобится строителям», список запросов, подсказки «Нет запросов»
         listen(ScreenEvent.Init.Post.class,
             guarded("requests button in recipe windows", e -> RequestsButton.onScreenInit(e)));
         listen(ScreenEvent.MouseButtonPressed.Pre.class,
             guarded("teaching in recipe windows", e -> RequestsButton.onMouseClicked(e)));
-        if (DomumCutterRecipe.isLoaded())
+        listen(ScreenEvent.Init.Post.class,
+            guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
+        listen(ScreenEvent.MouseButtonPressed.Pre.class,
+            guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
+
+        if (RecipeViewer.isEmi())
         {
+            // Только EMI: R/U через EMI, дерево рецептов (книга), резак
+            listen(ScreenEvent.KeyPressed.Pre.class,
+                guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
+            listen(ScreenEvent.Opening.class,
+                guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
+            listen(ScreenEvent.Init.Post.class,
+                guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
             listen(ScreenEvent.Init.Post.class,
                 guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
-            listen(ScreenEvent.Init.Post.class,
-                guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
-            listen(ScreenEvent.MouseButtonPressed.Pre.class,
-                guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
             listen(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
+        }
+        else if (RecipeViewer.isJei())
+        {
+            // Только JEI: R/U в окнах MineColonies
+            listen(ScreenEvent.KeyPressed.Pre.class,
+                guarded("R/U keys (JEI)", e -> JeiKeys.onKeyPressed(e)));
+        }
+        else
+        {
+            LOGGER.warn("Colony Recipe Bridge: neither EMI nor JEI is installed, only the \"Needed by builders\" lists will work");
         }
     }
 
