@@ -76,36 +76,9 @@ public class ColonyEmiPlugin implements EmiPlugin
         }
     }
 
-    /**
-     * Иконка предмета под курсором внутри pane (включая вложенные). Если подходящих несколько,
-     * берём ту, что рисуется последней, — она сверху.
-     */
+    /** Иконка предмета под курсором (см. {@link HoveredItem}). */
     static ItemStack findHoveredItem(final Pane pane)
     {
-        if (!pane.isVisible())
-        {
-            return ItemStack.EMPTY;
-        }
-        ItemStack found = ItemStack.EMPTY;
-        if (pane instanceof View view)
-        {
-            for (final Pane child : view.getChildren())
-            {
-                final ItemStack inChild = findHoveredItem(child);
-                if (!inChild.isEmpty())
-                {
-                    found = inChild;
-                }
-            }
-        }
-        if (found.isEmpty() && pane instanceof ItemIcon icon && pane.wasCursorInPane())
-        {
-            final ItemStack item = icon.getItem();
-            if (item != null && !item.isEmpty())
-            {
-                return item;
-            }
-        }
-        return found;
+        return HoveredItem.find(pane);
     }
 }

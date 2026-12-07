@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 /**
  * Мод только для клиента.
  * {@link ColonyEmiPlugin} — EMI находит его сам по @EmiEntrypoint и узнаёт от него предмет под курсором.
+ * {@link ColonyJeiPlugin} — то же для JEI (@JeiPlugin). Работает с тем, что стоит в сборке: EMI или JEI.
  * {@link ColonyEmiKeys} — клавиши R/U в окнах BlockUI (EMI сам слушает их только в окнах с инвентарём).
  */
 @Mod(value = ColonyEmi.MOD_ID, dist = Dist.CLIENT)
@@ -32,26 +33,45 @@ public class ColonyEmi
         // Обработчики вызываются лямбдами, а не ссылками на методы (ColonyEmiKeys::onKeyPressed):
         // так их классы загружаются только при первом событии, внутри защиты guarded, а не здесь,
         // при загрузке мода, где ошибка остановила бы запуск игры
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class,
-            guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class,
-            guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
-        NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
-            guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
+        // Общее (EMI или JEI): календари «Понадобится строителям», список запросов, подсказки «Нет запросов»
         NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
             guarded("requests button in recipe windows", e -> RequestsButton.onScreenInit(e)));
         NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
             guarded("teaching in recipe windows", e -> RequestsButton.onMouseClicked(e)));
-        if (DomumCutterRecipe.isLoaded())
+        if (Domum.isLoaded())
         {
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
-                guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
             NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
                 guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
-            NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
-                guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
+        }
+
+        if (RecipeViewer.isEmi())
+        {
+            // Только EMI: R/U через EMI, дерево рецептов (книга), резак
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class,
+                guarded("R/U keys", e -> ColonyEmiKeys.onKeyPressed(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class,
+                guarded("screen opening", e -> ColonyEmiKeys.onScreenOpening(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+                guarded("EMI buttons in MineColonies windows", e -> BuilderExport.onScreenInit(e)));
+            if (Domum.isLoaded())
+            {
+                NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+                    guarded("Architect's Cutter button", e -> CutterButton.onScreenInit(e)));
+                NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
+                    guarded("clicks in the EMI recipe tree", e -> TreeClicks.onMouseClicked(e)));
+            }
+        }
+        else if (RecipeViewer.isJei())
+        {
+            // Только JEI: R/U в окнах MineColonies
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.KeyPressed.Pre.class,
+                guarded("R/U keys (JEI)", e -> JeiKeys.onKeyPressed(e)));
+        }
+        else
+        {
+            LOGGER.warn("Colony Recipe Bridge: neither EMI nor JEI is installed, only the \"Needed by builders\" lists will work");
         }
     }
 

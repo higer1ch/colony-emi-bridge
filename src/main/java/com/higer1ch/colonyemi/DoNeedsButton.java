@@ -115,7 +115,7 @@ public final class DoNeedsButton
         {
             return;
         }
-        final IBuildingModuleView view = BuilderExport.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
+        final IBuildingModuleView view = Reflect.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
         // Мест под рецепты нет — MineColonies не выучит, и прятать блок нельзя
         if (!(view instanceof DOCraftingModuleView module) || module.getRecipes().size() >= module.getMaxRecipes())
         {
@@ -144,7 +144,7 @@ public final class DoNeedsButton
 
     private static void open(final DOCraftingWindow window)
     {
-        final IBuildingModuleView view = BuilderExport.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
+        final IBuildingModuleView view = Reflect.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
         if (!(view instanceof DOCraftingModuleView module))
         {
             return;
@@ -160,7 +160,7 @@ public final class DoNeedsButton
     /** То же, что покажет список, — для подсказки кнопки (пусто или нет). */
     private static List<ColonyNeeds.Need> neededFor(final DOCraftingWindow window)
     {
-        final IBuildingModuleView view = BuilderExport.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
+        final IBuildingModuleView view = Reflect.fieldOfType(window, AbstractModuleWindow.class, IBuildingModuleView.class);
         return view instanceof DOCraftingModuleView module ? needed(module) : List.of();
     }
 
@@ -249,7 +249,7 @@ public final class DoNeedsButton
             return;
         }
         // Значки входов — закрытое поле окна (единственный List в классе)
-        final List<ItemIcon> icons = BuilderExport.fieldOfType(window, DOCraftingWindow.class, List.class);
+        final List<ItemIcon> icons = Reflect.fieldOfType(window, DOCraftingWindow.class, List.class);
         int slot = 0;
         for (final IMateriallyTexturedBlockComponent component : block.getComponents())
         {

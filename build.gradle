@@ -57,6 +57,9 @@ dependencies {
     compileOnly "com.ldtteam:blockui:${blockui_version}"
     // Domum Ornamentum — блоки с текстурами и Architect's Cutter (тоже приходит с MineColonies)
     compileOnly "com.ldtteam:domum-ornamentum:${domum_version}"
+    // JEI — только API (мод работает с EMI или с JEI, что стоит в сборке)
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 
     // Для тестового запуска (runClient): MineColonies + полный EMI
     localRuntime "com.ldtteam:minecolonies:${minecolonies_version}"

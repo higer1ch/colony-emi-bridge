@@ -29,9 +29,6 @@ import com.minecolonies.core.client.gui.modules.building.WindowSelectRequest;
 import com.minecolonies.core.colony.buildings.moduleviews.CraftingModuleView;
 import com.minecolonies.core.colony.buildings.views.AbstractBuildingView;
 import com.minecolonies.core.util.DomumOrnamentumUtils;
-import dev.emi.emi.api.EmiApi;
-import dev.emi.emi.api.stack.EmiIngredient;
-import dev.emi.emi.api.stack.EmiStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -46,9 +43,9 @@ import java.util.Map;
 /**
  * Кнопка «Открытые запросы» в окнах обучения рецептам (верстак и печь ремесленника).
  * <p>
- * В MineColonies такая кнопка есть, но видна только с JEI ({@code Compatibility.jeiProxy.isLoaded()})
- * и рецепты открывает тоже в JEI. Без JEI ставим свою на то же место: тот же список запросов
- * ({@link WindowSelectRequest}), а рецепты выбранного предмета — в EMI.
+ * В MineColonies такая кнопка есть, но видна только с JEI ({@code Compatibility.jeiProxy.isLoaded()}) и
+ * показывает все запросы журнала. Ставим свою на то же место (родную прячем): тот же список запросов
+ * ({@link WindowSelectRequest}), но только то, что этот ремесленник может выучить, а рецепты — в EMI или JEI.
  */
 public final class RequestsButton
 {
@@ -84,10 +81,11 @@ public final class RequestsButton
         final int height = WindowConstants.CRAFTING_SWITCH_SIZE.height;
         final int left = screen.getGuiLeft() + centerX - width / 2;
         final int top = screen.getGuiTop() + CENTER_Y - height;
-        // С JEI работает родная кнопка MineColonies — вторая не нужна
         // Пусто — подсказка «Нет запросов», нажатие ничего не делает; подсветка только под мышью (HintButtons)
         final Component none = Component.translatable("colonyemi.needs.none");
-        if (!ModList.get().isLoaded("jei"))
+        // С JEI у MineColonies своя кнопка на этом же месте, но без отбора: в ней все запросы журнала
+        // (в их коде «todo filter?», отзыв 07.12). Прячем её и ставим свою — с тем же отбором, что с EMI
+        hideNativeRequestsButton(event, left, top);
         {
             event.addListener(new HintButtons.Vanilla(left, top, width, height, WindowConstants.CRAFTING_LIST,
                 () -> requests(module, learnable(module, furnace), new HashMap<>()).isEmpty(),
@@ -100,6 +98,21 @@ public final class RequestsButton
             () -> needed(module, furnace).isEmpty(),
             Component.translatable("colonyemi.do_needs.tooltip"), none,
             () -> openNeeds(screen, module, furnace)));
+    }
+
+    /** Родная кнопка «Открытые запросы» (ImageButton ровно на месте нашей; видна только с JEI). */
+    private static void hideNativeRequestsButton(final ScreenEvent.Init.Post event, final int left, final int top)
+    {
+        for (final net.minecraft.client.gui.components.events.GuiEventListener listener : event.getListenersList())
+        {
+            if (listener instanceof net.minecraft.client.gui.components.ImageButton button
+                && !(button instanceof HintButtons.Vanilla)
+                && button.getX() == left && button.getY() == top)
+            {
+                button.visible = false;
+                button.active = false;
+            }
+        }
     }
 
     /**
@@ -153,7 +166,7 @@ public final class RequestsButton
             stack -> {
                 // Как с «Открытыми запросами»: вернуть окно обучения и показать рецепт в EMI, там «+» заполнит сетку
                 Minecraft.getInstance().setScreen(screen);
-                EmiApi.displayRecipes(EmiStack.of(stack));
+                RecipeViewer.showRecipes(stack);
             },
             () -> Minecraft.getInstance().setScreen(screen)).open();
     }
@@ -242,10 +255,7 @@ public final class RequestsButton
                 // Как в MineColonies: сначала вернуть окно рецептов, потом показать рецепты поверх него
                 Minecraft.getInstance().setScreen(screen);
                 final List<ItemStack> stacks = request == null ? List.of() : items.getOrDefault(request, List.of());
-                if (!stacks.isEmpty())
-                {
-                    EmiApi.displayRecipes(EmiIngredient.of(stacks.stream().map(EmiStack::of).toList()));
-                }
+                RecipeViewer.showRecipes(stacks);
             }).open();
     }
 

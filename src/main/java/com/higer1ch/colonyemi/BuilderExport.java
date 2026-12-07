@@ -321,24 +321,9 @@ public final class BuilderExport
         }
     }
 
-    /** Закрытое поле окна MineColonies — ищем по типу, а не по имени (имена могут смениться). */
+    /** Закрытое поле окна MineColonies (см. {@link Reflect}). */
     static <T> T fieldOfType(final Object owner, final Class<?> ownerClass, final Class<T> type)
     {
-        for (final Field field : ownerClass.getDeclaredFields())
-        {
-            if (type.isAssignableFrom(field.getType()))
-            {
-                try
-                {
-                    field.setAccessible(true);
-                    return type.cast(field.get(owner));
-                }
-                catch (final ReflectiveOperationException | RuntimeException e)
-                {
-                    return null;
-                }
-            }
-        }
-        return null;
+        return Reflect.fieldOfType(owner, ownerClass, type);
     }
 }

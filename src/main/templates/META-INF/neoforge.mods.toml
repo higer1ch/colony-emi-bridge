@@ -56,7 +56,15 @@ Connects EMI to MineColonies windows. Hover an item in the clipboard, request li
 
 [[dependencies.${mod_id}]]
     modId="emi"
-    type="required"
+    # EMI или JEI: мод работает с тем, что стоит в сборке (EMI — все функции, JEI — без дерева рецептов и резака)
+    type="optional"
     versionRange="[1.1.24+1.21.1+neoforge,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19.19,)"
     ordering="AFTER"
     side="CLIENT"
