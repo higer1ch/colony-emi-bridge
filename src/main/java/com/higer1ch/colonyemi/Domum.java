@@ -1,6 +1,7 @@
 package com.higer1ch.colonyemi;
 
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
+import com.ldtteam.domumornamentum.client.model.data.MaterialTextureData;
 import com.ldtteam.domumornamentum.recipe.architectscutter.ArchitectsCutterRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.BlockItem;
@@ -17,6 +18,16 @@ public final class Domum
     public static boolean isLoaded()
     {
         return net.minecraftforge.fml.ModList.get().isLoaded("domum_ornamentum");
+    }
+
+    /** NBT-тег с текстурами блока DO (в 1.20.1 текстуры хранятся в NBT предмета, а не в компонентах). */
+    private static final String TEXTURE_TAG = "textureData";
+
+    /** Текстуры (материалы) блока DO; без текстур — пустые. */
+    public static MaterialTextureData textures(final ItemStack stack)
+    {
+        final net.minecraft.nbt.CompoundTag tag = stack.getTagElement(TEXTURE_TAG);
+        return tag == null ? MaterialTextureData.EMPTY : MaterialTextureData.deserializeFromNBT(tag);
     }
 
     public static boolean isDomumBlock(final ItemStack stack)

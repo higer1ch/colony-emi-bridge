@@ -183,7 +183,7 @@ public final class DoNeedsButton
             final ItemStack stack = need.stack();
             if (canMake(module, stack)
                 && known.stream().noneMatch(r -> produces(r, stack))
-                && !Taught.contains(taughtKey(materials(DomumCutterRecipe.textures(stack).getTexturedComponents().values()))))
+                && !Taught.contains(taughtKey(materials(Domum.textures(stack).getTexturedComponents().values()))))
             {
                 result.add(need);
             }
@@ -216,14 +216,14 @@ public final class DoNeedsButton
     private static boolean sameBlock(final ItemStack a, final ItemStack b)
     {
         return !a.isEmpty() && a.is(b.getItem())
-            && DomumCutterRecipe.textures(a).getTexturedComponents()
-                .equals(DomumCutterRecipe.textures(b).getTexturedComponents());
+            && Domum.textures(a).getTexturedComponents()
+                .equals(Domum.textures(b).getTexturedComponents());
     }
 
     /** Как в MineColonies (DOCraftingWindow.matchingRequest): хотя бы один материал блока подходит этому ремесленнику. */
     private static boolean canMake(final DOCraftingModuleView module, final ItemStack stack)
     {
-        final MaterialTextureData textures = DomumCutterRecipe.textures(stack);
+        final MaterialTextureData textures = Domum.textures(stack);
         if (textures.isEmpty())
         {
             return false;
@@ -243,7 +243,7 @@ public final class DoNeedsButton
     static void fill(final DOCraftingWindow window, final ItemStack stack)
     {
         final IMateriallyTexturedBlock block = DomumOrnamentumUtils.getBlock(stack);
-        final MaterialTextureData textures = DomumCutterRecipe.textures(stack);
+        final MaterialTextureData textures = Domum.textures(stack);
         if (block == null || textures.isEmpty())
         {
             return;

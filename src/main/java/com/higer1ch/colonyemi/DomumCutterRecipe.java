@@ -100,8 +100,7 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
     /** Текстуры блока DO из предмета (пусто, если их нет). */
     public static MaterialTextureData textures(final ItemStack stack)
     {
-        final net.minecraft.nbt.CompoundTag tag = stack.getTagElement(TEXTURE_TAG);
-        return tag == null ? MaterialTextureData.EMPTY : MaterialTextureData.deserializeFromNBT(tag);
+        return Domum.textures(stack);
     }
 
     public static boolean isDomumBlock(final ItemStack stack)
