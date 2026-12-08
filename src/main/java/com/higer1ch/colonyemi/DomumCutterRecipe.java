@@ -19,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
@@ -41,16 +40,22 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
 
     private static EmiRecipeCategory category;
 
-    /** Номер слота резака для каждого входа (по порядку компонентов блока; необязательные без текстуры пропущены). */
-    private final List<Integer> slots;
+    /** Как разложить по резаку (общая с JEI и панелью «Нужно колонии» часть). */
+    private final CutterLayout layout;
 
-    private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final List<Integer> slots, final EmiStack cutter)
+    private DomumCutterRecipe(final CutterLayout layout, final List<EmiIngredient> inputs, final EmiStack cutter)
+    {
+        this(layout.result(), inputs, layout.slots(), cutter, layout);
+    }
+
+    private DomumCutterRecipe(final ItemStack result, final List<EmiIngredient> inputs, final List<Integer> slots, final EmiStack cutter,
+        final CutterLayout layout)
     {
         super(category(), new ResourceLocation(ColonyEmi.MOD_ID,
             "/cutter/" + BuiltInRegistries.ITEM.getKey(result.getItem()).getPath() + "/" + Integer.toHexString(result.hashCode())),
             inputs.size() * 18 + 58, 26);
         this.inputs = inputs;
-        this.slots = slots;
+        this.layout = layout;
         this.catalysts = List.of(cutter);
         this.outputs = List.of(EmiStack.of(result));
     }
@@ -58,7 +63,12 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
     /** Номера слотов резака, в которые класть входы этого рецепта (в том же порядке, что и {@link #getInputs()}). */
     public List<Integer> getSlots()
     {
-        return slots;
+        return layout.slots();
+    }
+
+    public CutterLayout layout()
+    {
+        return layout;
     }
 
     /** Предмет-результат (блок DO с текстурами). */
@@ -94,15 +104,6 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
         return EmiStack.of(ModBlocks.getInstance().getArchitectsCutter());
     }
 
-    /** NBT-тег с текстурами блока DO в 1.20.1 (в 1.21 это компонент предмета). */
-    public static final String TEXTURE_TAG = "textureData";
-
-    /** Текстуры блока DO из предмета (пусто, если их нет). */
-    public static MaterialTextureData textures(final ItemStack stack)
-    {
-        return Domum.textures(stack);
-    }
-
     public static boolean isDomumBlock(final ItemStack stack)
     {
         return Domum.isDomumBlock(stack);
@@ -114,79 +115,28 @@ public final class DomumCutterRecipe extends BasicEmiRecipe
     }
 
     /** Рецепт для предмета, или null, если это не блок DO (или он не делается в резаке). */
+    /** NBT-тег с текстурами блока DO в 1.20.1 (в 1.21 это компонент предмета). */
+    public static final String TEXTURE_TAG = Domum.TEXTURE_TAG;
+
+    /** Текстуры блока DO из предмета (пусто, если их нет). */
+    public static MaterialTextureData textures(final ItemStack stack)
+    {
+        return Domum.textures(stack);
+    }
+
     public static DomumCutterRecipe forStack(final ItemStack stack)
     {
-        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IMateriallyTexturedBlock doBlock)
-            || !isCutterCraftable(stack))
+        final CutterLayout layout = CutterLayout.forStack(stack);
+        if (layout == null)
         {
             return null;
         }
-        final Map<ResourceLocation, Block> textures = DomumCutterRecipe.textures(stack).getTexturedComponents();
-
         final List<EmiIngredient> inputs = new ArrayList<>();
-        final List<Integer> slots = new ArrayList<>();
-        int slot = 0;
-        for (final IMateriallyTexturedBlockComponent component : doBlock.getComponents())
+        for (final List<ItemStack> options : layout.inputs())
         {
-            final Block chosen = textures.get(component.getId());
-            if (chosen != null && chosen.asItem() != Items.AIR)
-            {
-                inputs.add(EmiStack.of(chosen));
-                slots.add(slot);
-            }
-            else if (!component.isOptional())
-            {
-                // Текстура не выбрана — подойдёт любой блок из разрешённых для этого слота
-                inputs.add(anyOf(component));
-                slots.add(slot);
-            }
-            slot++;
+            inputs.add(options.size() == 1 ? EmiStack.of(options.get(0)) : EmiIngredient.of(options.stream().map(EmiStack::of).toList()));
         }
-        if (inputs.isEmpty())
-        {
-            return null;
-        }
-
-        final ItemStack result = stack.copy();
-        result.setCount(cutterCount(blockItem.getBlock()));
-        return new DomumCutterRecipe(result, inputs, slots, cutter());
-    }
-
-    private static EmiIngredient anyOf(final IMateriallyTexturedBlockComponent component)
-    {
-        final List<EmiStack> options = new ArrayList<>();
-        BuiltInRegistries.BLOCK.getTag(component.getValidSkins()).ifPresent(tag -> {
-            for (final Holder<Block> holder : tag)
-            {
-                if (holder.value().asItem() != Items.AIR)
-                {
-                    options.add(EmiStack.of(holder.value()));
-                }
-            }
-        });
-        if (options.isEmpty())
-        {
-            return EmiStack.of(component.getDefault());
-        }
-        return EmiIngredient.of(options);
-    }
-
-    /** Сколько штук даёт резак за раз — берём из рецептов DO, по умолчанию 1. */
-    private static int cutterCount(final Block block)
-    {
-        final var level = Minecraft.getInstance().level;
-        if (level == null)
-        {
-            return 1;
-        }
-        for (final Recipe<?> holder : level.getRecipeManager().getRecipes())
-        {
-            if (holder instanceof ArchitectsCutterRecipe recipe && BuiltInRegistries.BLOCK.get(recipe.getBlockName()) == block)
-            {
-                return Math.max(1, recipe.getCount());
-            }
-        }
-        return 1;
+        return new DomumCutterRecipe(layout, inputs, cutter());
     }
 
     @Override

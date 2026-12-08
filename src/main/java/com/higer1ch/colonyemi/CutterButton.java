@@ -36,9 +36,5 @@ public final class CutterButton
             .tooltip(Tooltip.create(Component.translatable("colonyemi.cutter.tree")))
             .build();
         event.addListener(button);
-
-        // Панель «Нужно колонии» слева от резака (у края экрана — сколько поместится)
-        final int x = Math.max(2, screen.getGuiLeft() - NeedsPanel.WIDTH - 4);
-        event.addListener(new NeedsPanel(screen, x, screen.getGuiTop(), screen.getYSize()));
     }
 }

@@ -28,6 +28,9 @@ import com.minecolonies.core.client.gui.modules.building.WindowSelectRequest;
 import com.minecolonies.core.colony.buildings.moduleviews.CraftingModuleView;
 import com.minecolonies.core.colony.buildings.views.AbstractBuildingView;
 import com.minecolonies.core.util.DomumOrnamentumUtils;
+import com.ldtteam.blockui.Pane;
+import com.ldtteam.blockui.controls.ItemIcon;
+import com.ldtteam.blockui.views.ScrollingList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -254,14 +257,80 @@ public final class RequestsButton
         final Set<Item> teachable = learnable(module, furnace);
         // Какие предметы просит каждый запрос — запоминаем, пока список фильтрует запросы
         final Map<IRequest<?>, List<ItemStack>> items = new HashMap<>();
-        new WindowSelectRequest(module,
+        final WindowSelectRequest window = new WindowSelectRequest(module,
             request -> matches(request, items, teachable),
             request -> {
                 // Как в MineColonies: сначала вернуть окно рецептов, потом показать рецепты поверх него
                 Minecraft.getInstance().setScreen(screen);
                 final List<ItemStack> stacks = request == null ? List.of() : items.getOrDefault(request, List.of());
                 RecipeViewer.showRecipes(stacks);
-            }).open();
+            });
+        window.open();
+        showLearnableIcons(window, items);
+    }
+
+    /**
+     * В строке запроса «любой подходящий» (инструмент нужного уровня — Tool) MineColonies крутит все подходящие
+     * предметы: у плотника — все лопаты, хотя выучить он может только деревянную (отзыв 08.12). Подменяем значок
+     * на то, что этот ремесленник выучит здесь. Окно ставит поставщика строк при открытии — оборачиваем его.
+     * Не вышло (MineColonies поменяла окно) — строки остаются родными.
+     */
+    private static void showLearnableIcons(final WindowSelectRequest window, final Map<IRequest<?>, List<ItemStack>> items)
+    {
+        try
+        {
+            final ScrollingList list = Reflect.fieldOfType(window, WindowSelectRequest.class, ScrollingList.class);
+            final ScrollingList.DataProvider original = list == null ? null
+                : Reflect.fieldOfType(list, ScrollingList.class, ScrollingList.DataProvider.class);
+            if (original == null)
+            {
+                return;
+            }
+            list.setDataProvider(new ScrollingList.DataProvider()
+            {
+                @Override
+                public int getElementCount()
+                {
+                    return original.getElementCount();
+                }
+
+                @Override
+                public boolean shouldUpdate()
+                {
+                    return original.shouldUpdate();
+                }
+
+                @Override
+                public boolean shouldUpdate(final int index)
+                {
+                    return original.shouldUpdate(index);
+                }
+
+                @Override
+                public void updateElement(final int index, final Pane row)
+                {
+                    original.updateElement(index, row);
+                    // Список запросов поставщик пересобирает сам (getElementCount) — берём текущий
+                    final List<?> requests = Reflect.fieldOfType(original, original.getClass(), List.class);
+                    if (requests == null || index < 0 || index >= requests.size()
+                        || !(requests.get(index) instanceof IRequest<?> request) || request.getRequest() instanceof IConcreteDeliverable)
+                    {
+                        return;
+                    }
+                    final List<ItemStack> own = items.get(request);
+                    final ItemIcon icon = row.findPaneOfTypeByID("requestStack", ItemIcon.class);
+                    if (own != null && !own.isEmpty() && icon != null)
+                    {
+                        // Как у MineColonies: несколько предметов сменяют друг друга
+                        icon.setItem(own.get((int) (System.currentTimeMillis() / 1500 % own.size())));
+                    }
+                }
+            });
+        }
+        catch (final RuntimeException | LinkageError e)
+        {
+            ColonyEmi.LOGGER.debug("Could not replace the request icons", e);
+        }
     }
 
     /**

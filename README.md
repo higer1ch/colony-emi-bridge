@@ -10,7 +10,7 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 
 ## EMI or JEI
 
-The mod works with whichever is installed (EMI if you have both). Everything not marked "(EMI)" works with both; the recipe tree buttons and everything under "Architect's Cutter" need EMI.
+The mod works with whichever is installed (EMI if you have both). Everything not marked "(EMI)" works with both; the recipe tree buttons and the exact-texture cutter recipes need EMI.
 
 | | EMI | JEI |
 |---|---|---|
@@ -18,7 +18,8 @@ The mod works with whichever is installed (EMI if you have both). Everything not
 | "Needed by builders", filtered open requests | ✓ | ✓ |
 | "+" fills the teaching grid | ✓ (this mod) | ✓ (MineColonies itself) |
 | Recipe tree button (builder, clipboard) | ✓ | — |
-| Architect's Cutter: recipes, "+", "Colony needs" panel | ✓ | — (Domum Ornamentum has its own JEI support) |
+| Architect's Cutter: "Colony needs" panel, "+" fills the cutter | ✓ | ✓ (since 0.4.1) |
+| Architect's Cutter recipes with the exact textures | ✓ | — (Domum Ornamentum has its own JEI recipes) |
 
 ## Features
 
@@ -27,10 +28,10 @@ The mod works with whichever is installed (EMI if you have both). Everything not
 - **EMI button (book icon) in the builder's resources (EMI).** In the builder's resource list (and the Resources tab of the builder's hut) the button collects everything the builder is still missing and opens it in the EMI recipe tree, so you can see what to craft and from what. Domum Ornamentum blocks in the tree are resolved through the Architect's Cutter.
 - **EMI button (book icon) in the clipboard (EMI).** Same, for all open colony requests shown in the clipboard (respects the "!" important-only filter). Equal items are added up; requests that accept several items cycle through them.
 
-### Architect's Cutter (since 0.2.0, EMI only)
+### Architect's Cutter (since 0.2.0; with JEI since 0.4.1)
 
-- **"+" fills the cutter.** Open an Architect's Cutter recipe from EMI while the cutter is open and press **+**: the mod picks the right group and shape in the cutter and moves the blocks from your inventory into its slots. Shift + **+** moves full stacks. In creative, missing blocks are given to you.
-- **"Colony needs" panel.** A panel next to the cutter lists the Domum Ornamentum blocks your builders are still missing (from the closest colony), plus the colony's open requests, with the missing amount. Click a block to fill the cutter for it, Shift-click for full stacks, scroll to page through the list.
+- **"+" fills the cutter.** Open an Architect's Cutter recipe from EMI or JEI while the cutter is open and press **+**: the mod picks the right group and shape in the cutter and moves the blocks from your inventory into its slots. Shift + **+** moves full stacks. In creative, missing blocks are given to you. In JEI, Domum Ornamentum shows one recipe per shape with every possible block cycling in each slot, so **+** uses the block shown at that moment if you have it, otherwise the first matching block from your inventory; for the exact blocks of a needed block, use the panel below.
+- **"Colony needs" panel.** A panel next to the cutter lists the Domum Ornamentum blocks your builders are still missing (from the closest colony), plus the colony's open requests, with the missing amount. Works with EMI and JEI. Click a block to fill the cutter for it, Shift-click for full stacks, scroll to page through the list.
 - **"EMI" button at the cutter.** Reopens the last builder or clipboard list in the EMI recipe tree on top of the cutter. Left-click or R on a Domum Ornamentum block in the tree shows its cutter recipe with the **+** button.
 - Only blocks that have an Architect's Cutter recipe get one; other textured blocks (for example the MineColonies rack) are left out.
 

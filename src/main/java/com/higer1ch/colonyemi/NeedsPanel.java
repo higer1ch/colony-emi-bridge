@@ -18,7 +18,7 @@ import java.util.Optional;
 
 /**
  * Панель «Нужно колонии» слева от Architect's Cutter: блоки Domum Ornamentum, которых не хватает колонии
- * ({@link ColonyNeeds}). Клик — разложить блоки для него в резак и выбрать форму (как «+» в EMI),
+ * ({@link ColonyNeeds}). Клик — разложить блоки для него в резак и выбрать форму (как «+» в EMI или JEI),
  * Shift+клик — по стаку. Колесо мыши листает список.
  * <p>
  * Класс трогает классы DO — создавать только если DO установлен.
@@ -37,7 +37,7 @@ public final class NeedsPanel extends AbstractWidget
     private static final int SLOT = 0xFF8B8B8B;
     private static final int TEXT = 0xFF404040;
 
-    /** Панель открытого сейчас резака — для области, которую EMI должен обходить. */
+    /** Панель открытого сейчас резака — для области, которую EMI и JEI должны обходить. */
     private static NeedsPanel current;
 
     private final ArchitectsCutterScreen screen;
@@ -195,12 +195,12 @@ public final class NeedsPanel extends AbstractWidget
         // Клик тоже приходит из обычного кода игры: ошибка внутри — в лог, а не краш
         try
         {
-            final DomumCutterRecipe recipe = DomumCutterRecipe.forStack(needs.get(index).stack());
-            if (recipe != null)
+            final CutterLayout layout = CutterLayout.forStack(needs.get(index).stack());
+            if (layout != null)
             {
                 playDownSound(Minecraft.getInstance().getSoundManager());
                 final ArchitectsCutterContainer menu = screen.getMenu();
-                CutterFillHandler.fill(menu, recipe, Screen.hasShiftDown());
+                CutterFill.fill(menu, layout, Screen.hasShiftDown());
             }
         }
         catch (final RuntimeException | LinkageError e)
