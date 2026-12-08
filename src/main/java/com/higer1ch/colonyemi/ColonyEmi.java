@@ -96,12 +96,12 @@ public class ColonyEmi
             catch (final LinkageError e)
             {
                 broken[0] = true;
-                LOGGER.error("Colony EMI Bridge: \"{}\" turned off, probably MineColonies or EMI changed. Please report it.", what, e);
+                LOGGER.error("Colony Recipe Bridge: \"{}\" turned off, probably MineColonies, EMI or JEI changed. Please report it.", what, e);
             }
             catch (final RuntimeException e)
             {
                 // Разовая ошибка (например, окно в странном состоянии) — не выключаем, просто пишем в лог
-                LOGGER.warn("Colony EMI Bridge: \"{}\" failed", what, e);
+                LOGGER.warn("Colony Recipe Bridge: \"{}\" failed", what, e);
             }
         };
     }

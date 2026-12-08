@@ -3,7 +3,7 @@ package com.higer1ch.colonyemi;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Настройки мода (клиентские: config/colonyemi-client.toml, экран — «Моды» → Colony EMI Bridge → «Настройки»).
+ * Настройки мода (клиентские: config/colonyemi-client.toml, экран — «Моды» → Colony Recipe Bridge → «Настройки»).
  */
 public final class ColonyEmiConfig
 {

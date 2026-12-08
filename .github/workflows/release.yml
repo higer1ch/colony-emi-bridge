@@ -50,7 +50,7 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           files: build/libs/colonyemi-${{ steps.meta.outputs.version }}.jar
-          name: Colony EMI Bridge ${{ steps.meta.outputs.version }}
+          name: Colony Recipe Bridge ${{ steps.meta.outputs.version }}
           version: ${{ steps.meta.outputs.version }}
           version-type: beta
           changelog-file: changelog/${{ steps.meta.outputs.version }}.md
@@ -62,6 +62,7 @@ jobs:
             minecolonies(required)
             blockui(required)
             domum-ornamentum(required)
-            emi(required)
+            emi(optional)
+            jei(optional)
             1420570(incompatible)
           fail-mode: fail

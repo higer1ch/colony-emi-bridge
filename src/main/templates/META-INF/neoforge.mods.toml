@@ -10,13 +10,13 @@ displayName="${mod_name}"
 displayURL="https://github.com/higer1ch/colony-emi-bridge"
 authors="higer1ch"
 description='''
-Connects EMI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures, and the cutter gets a "+" fill button and a "Colony needs" panel. An EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree. In a crafter's recipe teaching windows, "Needed by builders" lists what to teach before the builder has to wait, and "+" in EMI fills the teaching grid without items.
+Connects EMI or JEI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. In a crafter's recipe teaching windows, "Needed by builders" lists what to teach before the builder has to wait, and the open requests list shows only what this crafter can learn. With EMI there is more: an EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree, Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures, the cutter gets a "+" fill button and a "Colony needs" panel, and "+" in EMI fills the teaching grid.
 '''
 
 # Lower bounds are the versions this mod was actually tested with, written exactly as those mods
 # report themselves (e.g. "1.0.236-snapshot" sorts below "1.0.236", so a rounded bound could reject it).
 # No upper bounds: newer versions usually work, but the mod relies on some MineColonies GUI internals
-# and EMI's internal recipe tree, see README "How it works".
+# and EMI's internal recipe tree (EMI only), see README "How it works".
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
