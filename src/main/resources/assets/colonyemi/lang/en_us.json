@@ -11,6 +11,7 @@
   "colonyemi.needs.missing": "Missing: %s",
   "colonyemi.needs.click": "Click to fill the cutter, Shift for a stack",
   "colonyemi.cutter.tree": "Open the last builder or clipboard list in the EMI recipe tree here. Press R on a Domum Ornamentum block, then + to fill the cutter",
+  "colonyemi.cutter.missing": "Missing blocks in your inventory",
   "colonyemi.requests.tooltip": "Open requests: pick one to see its recipes",
   "colonyemi.do_needs.tooltip": "Needed by builders: no recipe yet",
   "colonyemi.do_needs.title": "Needed by builders",

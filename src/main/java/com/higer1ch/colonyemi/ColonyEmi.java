@@ -44,6 +44,8 @@ public class ColonyEmi
                 guarded("Domum Ornamentum needs in the stonemason window", e -> DoNeedsButton.onScreenInit(e)));
             NeoForge.EVENT_BUS.addListener(ScreenEvent.MouseButtonPressed.Pre.class,
                 guarded("teaching in the stonemason window", e -> DoNeedsButton.onMouseClicked(e)));
+            NeoForge.EVENT_BUS.addListener(ScreenEvent.Init.Post.class,
+                guarded("\"Colony needs\" panel at the Architect's Cutter", e -> CutterPanel.onScreenInit(e)));
         }
 
         if (RecipeViewer.isEmi())

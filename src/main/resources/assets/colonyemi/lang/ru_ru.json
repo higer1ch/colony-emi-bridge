@@ -11,6 +11,7 @@
   "colonyemi.needs.missing": "Не хватает: %s",
   "colonyemi.needs.click": "Клик — разложить в резак, Shift — по стаку",
   "colonyemi.cutter.tree": "Открыть здесь последний список строителя или планшета в дереве EMI. R на блоке Domum Ornamentum, затем + — разложить блоки в резак",
+  "colonyemi.cutter.missing": "Не хватает блоков в инвентаре",
   "colonyemi.requests.tooltip": "Открытые запросы: выбери, чтобы увидеть рецепты",
   "colonyemi.do_needs.tooltip": "Понадобится строителям: рецепта ещё нет",
   "colonyemi.do_needs.title": "Понадобится строителям",
