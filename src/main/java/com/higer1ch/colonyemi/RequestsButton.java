@@ -84,8 +84,10 @@ public final class RequestsButton
         final Component none = Component.translatable("colonyemi.needs.none");
         // С JEI у MineColonies своя кнопка на этом же месте, но без отбора: в ней все запросы журнала
         // (в их коде «todo filter?», отзыв 07.12). Прячем её и ставим свою — с тем же отбором, что с EMI
-        hideNativeRequestsButton(event, left, top);
+        // Без EMI и JEI рецепты открывать нечем — кнопку-список не ставим (родная MineColonies видна только с JEI)
+        if (RecipeViewer.isEmi() || RecipeViewer.isJei())
         {
+            hideNativeRequestsButton(event, left, top);
             // Картинка — родная кнопка-список MineColonies (вторая плитка craftingswitch.png, как в WindowCrafting)
             event.addListener(new HintButtons.Vanilla(left, top, width, height,
                 WindowConstants.CRAFTING_SWITCH_TEXTURE, width + 1, 256, 256,
@@ -167,7 +169,7 @@ public final class RequestsButton
         }
         new NeedsWindow(module, needs,
             stack -> {
-                // Как с «Открытыми запросами»: вернуть окно обучения и показать рецепт в EMI, там «+» заполнит сетку
+                // Как с «Открытыми запросами»: вернуть окно обучения и показать рецепт в EMI или JEI, там «+» заполнит сетку
                 Minecraft.getInstance().setScreen(screen);
                 RecipeViewer.showRecipes(stack);
             },
