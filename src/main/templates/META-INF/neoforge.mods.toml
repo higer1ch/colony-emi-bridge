@@ -64,6 +64,7 @@ Connects EMI or JEI to MineColonies windows. Hover an item in the clipboard, req
 
 [[dependencies.${mod_id}]]
     modId="jei"
+    # Собрано на API JEI 19.19 (как у MineColonies 1349), в игре проверено на 19.76
     type="optional"
     versionRange="[19.19,)"
     ordering="AFTER"

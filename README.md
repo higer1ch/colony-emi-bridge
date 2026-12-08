@@ -8,7 +8,7 @@ MineColonies windows (clipboard, request lists, hut windows) are not normal inve
 
 ## EMI or JEI
 
-The mod works with whichever is installed (EMI if you have both). Everything in "Features" and "Teaching crafters" works with both; the recipe tree buttons and everything under "Architect's Cutter" need EMI.
+The mod works with whichever is installed (EMI if you have both). Everything not marked "(EMI)" works with both; the recipe tree buttons and everything under "Architect's Cutter" need EMI.
 
 | | EMI | JEI |
 |---|---|---|
@@ -42,7 +42,7 @@ The mod works with whichever is installed (EMI if you have both). Everything in 
 ## Installation
 
 1. Install NeoForge for Minecraft 1.21.1.
-2. Install **MineColonies** (tested with 1.1.1349 for 1.21.1) and **EMI** (tested with 1.1.24) **or JEI** (tested with 19.76; JEI also needs MezzConfig). MineColonies also needs **BlockUI** and **Domum Ornamentum**, which this mod uses too (tested with BlockUI 1.0.211 and Domum Ornamentum 1.0.236); they are usually installed together with MineColonies.
+2. Install **MineColonies** (tested with 1.1.1349 for 1.21.1) and **EMI** (tested with 1.1.24) **or JEI** (built against the JEI 19.19 API, tested with 19.76; recent JEI versions also need **MezzConfig**). MineColonies also needs **BlockUI** and **Domum Ornamentum**, which this mod uses too (tested with BlockUI 1.0.211 and Domum Ornamentum 1.0.236); they are usually installed together with MineColonies.
 3. Put the Colony Recipe Bridge jar (`colonyemi-….jar`, the file name stays the same as before the rename) into the `mods` folder. **Client only**, not needed on the server.
 
 Replaces "Minecolonies EMI Integration"; don't use both at once.

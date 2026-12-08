@@ -71,12 +71,12 @@ public class ColonyEmi
         }
         else
         {
-            LOGGER.warn("Colony Recipe Bridge: neither EMI nor JEI is installed, only the \"Needed by builders\" lists will work");
+            LOGGER.warn("Colony Recipe Bridge: neither EMI nor JEI is installed, only the \"Needed by builders\" lists will work, without opening recipes");
         }
     }
 
     /**
-     * Мод опирается на внутренние классы MineColonies и EMI. Если обновление их переименует или поменяет,
+     * Мод опирается на внутренние классы MineColonies, EMI и JEI. Если обновление их переименует или поменяет,
      * Java бросит LinkageError (NoClassDefFoundError, NoSuchMethodError…) — без защиты игра упала бы
      * при каждом открытии окна или клике. Здесь такая ошибка пишется в лог один раз, и дальше этот
      * обработчик просто пропускается: пропадает одна функция, остальные работают.
