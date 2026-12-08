@@ -1,13 +1,13 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/higer1ch/colony-emi-bridge/issues"
+issueTrackerURL="https://github.com/higer1ch/colony-recipe-bridge/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="https://github.com/higer1ch/colony-emi-bridge"
+displayURL="https://github.com/higer1ch/colony-recipe-bridge"
 authors="higer1ch"
 description='''
 Connects EMI or JEI to MineColonies windows. Hover an item in the clipboard, request lists or hut windows and press R / U to see its recipes and uses. In a crafter's recipe teaching windows, "Needed by builders" lists what to teach before the builder has to wait, and the open requests list shows only what this crafter can learn. The Architect's Cutter gets a "Colony needs" panel and "+" in its recipes fills the cutter. With EMI there is more: an EMI button in the builder's resource list and in the clipboard opens everything the colony needs in the EMI recipe tree, Domum Ornamentum blocks get Architect's Cutter recipes with their exact textures, and "+" in EMI fills the teaching grid.
