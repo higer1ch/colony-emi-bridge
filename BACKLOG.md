@@ -1,6 +1,9 @@
 # Backlog
 
-Things planned or postponed. Nothing here is urgent. Released: v0.3.0.
+Things planned or postponed. Nothing here is urgent. Released: v0.4.1 (1.21.1) and v0.4.1+1.20.1.
+
+## Known issues
+- [ ] Open requests at the carpenter: an "any shovel" request still shows every shovel in its row, though the carpenter can only learn the wooden one. Since 0.4.1 `RequestsButton.showLearnableIcons` wraps the window's row provider to show only learnable items, but in game it has no effect yet (seen on 1.20.1 with JEI, 08.12). Harmless; Select already opens only the learnable recipes.
 
 ## Small fixes (from the 0.2.1 review)
 - [ ] Recipe id for cutter recipes: build it with `ItemStack.hashItemAndComponents`.
