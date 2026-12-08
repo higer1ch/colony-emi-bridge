@@ -1,13 +1,13 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/higer1ch/colony-emi-bridge/issues"
+issueTrackerURL="https://github.com/higer1ch/colony-recipe-bridge/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="https://github.com/higer1ch/colony-emi-bridge"
+displayURL="https://github.com/higer1ch/colony-recipe-bridge"
 authors="higer1ch"
 # Client-only: servers don't need it, and joining a server without it is fine
 displayTest="IGNORE_ALL_VERSION"
