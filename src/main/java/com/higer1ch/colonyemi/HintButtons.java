@@ -31,7 +31,7 @@ public final class HintButtons
         if (!logged)
         {
             logged = true;
-            ColonyEmi.LOGGER.debug("Could not check whether a Colony EMI Bridge button has anything to show", e);
+            ColonyEmi.LOGGER.debug("Could not check whether a Colony Recipe Bridge button has anything to show", e);
         }
     }
 
@@ -143,7 +143,7 @@ public final class HintButtons
             }
             catch (final RuntimeException | LinkageError e)
             {
-                ColonyEmi.LOGGER.warn("A Colony EMI Bridge button failed", e);
+                ColonyEmi.LOGGER.warn("A Colony Recipe Bridge button failed", e);
             }
         }
 

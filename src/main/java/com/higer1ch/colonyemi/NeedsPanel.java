@@ -99,7 +99,7 @@ public final class NeedsPanel extends AbstractWidget
         {
             broken = true;
             visible = false;
-            ColonyEmi.LOGGER.error("Colony EMI Bridge: the \"Colony needs\" panel turned off, probably Domum Ornamentum or MineColonies changed. Please report it.", e);
+            ColonyEmi.LOGGER.error("Colony Recipe Bridge: the \"Colony needs\" panel turned off, probably Domum Ornamentum or MineColonies changed. Please report it.", e);
         }
     }
 
